@@ -1,6 +1,19 @@
 """Accuracy reward function using symbolic equivalence checking."""
 
+import logging
+
 from src.rewards.answer_extraction import extract_answer
+
+try:
+    from math_verify import ExprExtractionConfig, LatexExtractionConfig, parse, verify
+
+    HAS_MATH_VERIFY = True
+except ImportError:
+    HAS_MATH_VERIFY = False
+
+logger = logging.getLogger(__name__)
+if not HAS_MATH_VERIFY:
+    logger.warning("math_verify is not installed: equivalent LaTeX answers will be marked wrong")
 
 
 def normalize_answer(s: str) -> str:
@@ -18,33 +31,30 @@ def normalize_answer(s: str) -> str:
         return s
 
 
+def _as_math(s: str) -> str:
+    """Wrap bare LaTeX in $...$ so math_verify parses it."""
+    return s if "$" in s or "\\boxed" in s else f"${s}$"
+
+
 def check_answer_equivalence(predicted: str, ground_truth: str) -> bool:
-    """Check if predicted answer is mathematically equivalent to ground truth.
+    """Check if the predicted answer is mathematically equivalent to the ground truth.
 
-    Uses math_verify for symbolic comparison (\\frac{1}{2} == 0.5),
-    falls back to string normalization.
+    Compares normalized strings first, then uses math_verify for symbolic
+    equivalence (\\frac{1}{2} == 0.5). Without math_verify installed, only the
+    string comparison applies, so equivalent LaTeX forms are marked wrong.
     """
-    # Try math_verify first (handles LaTeX, fractions, symbolic expressions)
+    if normalize_answer(predicted) == normalize_answer(ground_truth):
+        return True
+    if not HAS_MATH_VERIFY:
+        return False
+    config = [LatexExtractionConfig(), ExprExtractionConfig()]
     try:
-        from math_verify import parse, verify
-        from math_verify.extraction import ExprExtractionConfig, LatexExtractionConfig
-
-        gold_parsed = parse(
-            ground_truth,
-            extraction_config=[LatexExtractionConfig(), ExprExtractionConfig()],
-        )
-        pred_parsed = parse(
-            predicted,
-            extraction_config=[LatexExtractionConfig(), ExprExtractionConfig()],
-        )
-        return verify(gold_parsed, pred_parsed)
-    except Exception:
-        pass
-
-    # Fallback: normalize and compare
-    norm_pred = normalize_answer(predicted)
-    norm_gt = normalize_answer(ground_truth)
-    return norm_pred == norm_gt
+        gold = parse(_as_math(ground_truth), extraction_config=config)
+        pred = parse(_as_math(predicted), extraction_config=config)
+        return bool(verify(gold, pred))
+    except Exception as e:
+        logger.debug("math_verify failed on %r vs %r: %s", predicted, ground_truth, e)
+        return False
 
 
 def accuracy_reward_func(completions, solution, **kwargs) -> list[float]:

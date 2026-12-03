@@ -1,6 +1,8 @@
 """Tests for reward functions."""
 
-from src.rewards.accuracy import accuracy_reward_func, check_answer_equivalence
+import pytest
+
+from src.rewards.accuracy import HAS_MATH_VERIFY, accuracy_reward_func, check_answer_equivalence
 from src.rewards.format_reward import format_reward_func
 from src.rewards.qvalue_reward import QValueRewardFunction
 
@@ -31,6 +33,23 @@ def test_comma_handling():
 def test_negative_numbers():
     assert check_answer_equivalence("-7", "-7")
     assert not check_answer_equivalence("-7", "7")
+
+
+@pytest.mark.skipif(not HAS_MATH_VERIFY, reason="requires math_verify")
+@pytest.mark.parametrize(
+    "predicted, truth, expected",
+    [
+        ("0.5", r"\frac{1}{2}", True),
+        (r"\frac12", r"\frac{1}{2}", True),
+        (r"\frac{3}{4}", r"\frac{1}{2}", False),
+        ("1+x^2", "x^2+1", True),
+        (r"\left( 3, \frac{\pi}{2} \right)", r"(3,\frac{\pi}{2})", True),
+        ("(3,4)", "(4,3)", False),
+        ("43", "42", False),
+    ],
+)
+def test_symbolic_equivalence(predicted, truth, expected):
+    assert check_answer_equivalence(predicted, truth) is expected
 
 
 # --- accuracy_reward_func ---
