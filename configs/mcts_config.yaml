@@ -2,11 +2,12 @@
 mcts:
   num_rollouts: 8                # Rollouts per problem
   num_candidates: 4              # k candidates per expansion
-  exploration_constant: 1.414    # c in UCT formula
+  exploration_constant: 2.0      # c in UCT formula; raised from sqrt(2) since rewards ∈ [-1,1]
   max_depth: 10                  # Max reasoning steps per trajectory
   temperature: 0.7               # Temperature for expansion sampling
   rollout_temperature: 0.8       # Temperature for simulation rollouts
   top_k_trajectories: 2          # Extract top-k trajectories per problem
+  min_terminal_depth: 3          # Min child depth at which A2 (final answer) is allowed
 
 # Adaptive compute allocation
 adaptive:
@@ -27,7 +28,7 @@ inference:
   base_url: "http://localhost:8000/v1"
   model: "Qwen/Qwen2.5-Math-7B"
   max_concurrent: 64
-  max_tokens_per_step: 256
+  max_tokens_per_step: 300       # Per step; keep low to avoid 4096 context overflow
 
 # Data
 data:

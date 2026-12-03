@@ -27,13 +27,14 @@ class MCTSConfig:
 
     num_rollouts: int = 8  # Number of MCTS iterations per problem
     num_candidates: int = 4  # k candidates per expansion
-    exploration_constant: float = 1.414  # c in UCT formula
+    exploration_constant: float = 2.0  # c in UCT; raised from sqrt(2) since rewards ∈ [-1,1]
     max_depth: int = 10  # Max reasoning steps per trajectory
     temperature: float = 0.7  # Temperature for expansion
     rollout_temperature: float = 0.8  # Temperature for simulation
     top_k_trajectories: int = 2  # Top-k trajectories to extract
     sandbox_timeout: int = 10  # Code execution timeout in seconds
-    max_tokens_per_step: int = 512  # Max tokens per generated step
+    max_tokens_per_step: int = 256  # Max tokens per generated step
+    min_terminal_depth: int = 3  # Min child depth at which A2 (final answer) is allowed
 
 
 class MCTSTree:
@@ -91,6 +92,7 @@ class MCTSTree:
                 temperature=cfg.temperature,
                 max_tokens_per_step=cfg.max_tokens_per_step,
                 sandbox_timeout=cfg.sandbox_timeout,
+                min_terminal_depth=cfg.min_terminal_depth,
             )
 
             if not children:
