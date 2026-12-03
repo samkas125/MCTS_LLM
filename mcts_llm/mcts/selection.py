@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 
-from src.mcts.node import MCTSNode
+from mcts_llm.mcts.node import MCTSNode
 
 
 def uct_score(node: MCTSNode, exploration_constant: float = 1.414) -> float:

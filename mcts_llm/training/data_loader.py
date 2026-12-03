@@ -6,7 +6,7 @@ from pathlib import Path
 
 from datasets import Dataset, load_dataset, load_from_disk
 
-from src.inference.prompt_builder import SYSTEM_PROMPT_COT
+from mcts_llm.inference.prompt_builder import SYSTEM_PROMPT_COT
 
 
 def prepare_grpo_dataset(

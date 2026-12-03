@@ -6,9 +6,9 @@ Full training tests require a GPU and are marked accordingly.
 
 import pytest
 
-from src.rewards.accuracy import accuracy_reward_func
-from src.rewards.format_reward import format_reward_func
-from src.training.data_loader import prepare_grpo_dataset
+from mcts_llm.rewards.accuracy import accuracy_reward_func
+from mcts_llm.rewards.format_reward import format_reward_func
+from mcts_llm.training.data_loader import prepare_grpo_dataset
 
 
 def _has_gpu() -> bool:
@@ -87,7 +87,7 @@ def test_grpo_training_smoke():
     problems = _make_mock_dataset()
     dataset = prepare_grpo_dataset(problems)
 
-    from src.training.grpo_runner import load_grpo_config
+    from mcts_llm.training.grpo_runner import load_grpo_config
 
     cfg = load_grpo_config()
     assert "grpo" in cfg

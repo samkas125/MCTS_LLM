@@ -2,7 +2,7 @@
 
 import logging
 
-from src.rewards.answer_extraction import extract_answer
+from mcts_llm.rewards.answer_extraction import extract_answer
 
 try:
     from math_verify import ExprExtractionConfig, LatexExtractionConfig, parse, verify

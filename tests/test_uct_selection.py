@@ -2,8 +2,8 @@
 
 import math
 
-from src.mcts.node import MCTSNode
-from src.mcts.selection import select_node, uct_score
+from mcts_llm.mcts.node import MCTSNode
+from mcts_llm.mcts.selection import select_node, uct_score
 
 
 def test_uct_unvisited_is_inf():

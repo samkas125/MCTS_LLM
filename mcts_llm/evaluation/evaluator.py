@@ -8,9 +8,9 @@ from pathlib import Path
 
 from datasets import Dataset
 
-from src.inference.prompt_builder import SYSTEM_PROMPT_COT
-from src.rewards.accuracy import check_answer_equivalence
-from src.rewards.answer_extraction import extract_answer
+from mcts_llm.inference.prompt_builder import SYSTEM_PROMPT_COT
+from mcts_llm.rewards.accuracy import check_answer_equivalence
+from mcts_llm.rewards.answer_extraction import extract_answer
 
 logger = logging.getLogger(__name__)
 

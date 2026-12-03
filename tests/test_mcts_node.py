@@ -1,6 +1,6 @@
 """Tests for MCTSNode dataclass."""
 
-from src.mcts.node import MCTSNode
+from mcts_llm.mcts.node import MCTSNode
 
 
 def test_node_creation():

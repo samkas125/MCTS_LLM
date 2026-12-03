@@ -5,8 +5,8 @@ import logging
 
 from rich.logging import RichHandler
 
-from src.mcts.tree import MCTSConfig
-from src.pipeline.self_improvement_loop import run_loop
+from mcts_llm.mcts.tree import MCTSConfig
+from mcts_llm.pipeline.self_improvement_loop import run_loop
 
 logging.basicConfig(
     level=logging.INFO,

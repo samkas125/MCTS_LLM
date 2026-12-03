@@ -5,7 +5,7 @@ import logging
 
 from rich.logging import RichHandler
 
-from src.pipeline.ablation_runner import AblationRunner
+from mcts_llm.pipeline.ablation_runner import AblationRunner
 
 logging.basicConfig(
     level=logging.INFO,

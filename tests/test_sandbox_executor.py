@@ -1,6 +1,6 @@
 """Tests for sandboxed code execution."""
 
-from src.sandbox.executor import execute_code_safely, validate_code
+from mcts_llm.sandbox.executor import execute_code_safely, validate_code
 
 
 def test_simple_code_executes():

@@ -7,7 +7,7 @@ import logging
 from datasets import load_dataset, load_from_disk
 from rich.logging import RichHandler
 
-from src.evaluation.evaluator import evaluate_model, save_eval_results
+from mcts_llm.evaluation.evaluator import evaluate_model, save_eval_results
 
 logging.basicConfig(
     level=logging.INFO,

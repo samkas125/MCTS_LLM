@@ -35,7 +35,7 @@ dev = [
 ]
 
 [tool.setuptools.packages.find]
-include = ["src*"]
+include = ["mcts_llm*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

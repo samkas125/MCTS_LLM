@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 from datasets import Dataset
 
 if TYPE_CHECKING:
-    from src.mcts.extract import MCTSTrajectory
+    from mcts_llm.mcts.extract import MCTSTrajectory
 
 SYSTEM_PROMPT = (
     "Please reason step by step, and put your final answer within \\boxed{}."

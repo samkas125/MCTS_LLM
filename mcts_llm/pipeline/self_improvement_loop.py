@@ -24,20 +24,20 @@ from datasets import Dataset
 from rich.console import Console
 from rich.progress import Progress, SpinnerColumn, TextColumn
 
-from src.data.mcts_dataset import load_mcts_traces, save_mcts_traces
-from src.evaluation.evaluator import (
+from mcts_llm.data.mcts_dataset import load_mcts_traces, save_mcts_traces
+from mcts_llm.evaluation.evaluator import (
     async_evaluate_model,
     require_full_model,
     save_eval_results,
 )
-from src.evaluation.metrics import compute_improvement, format_results_table
-from src.inference.vllm_client import VLLMClient
-from src.mcts.tree import MCTSConfig, MCTSTree
-from src.rewards.accuracy import accuracy_reward_func
-from src.rewards.format_reward import format_reward_func
-from src.rewards.qvalue_reward import build_qvalue_reward_from_traces
-from src.training.data_loader import load_processed_datasets, prepare_grpo_dataset
-from src.training.grpo_runner import run_grpo_training
+from mcts_llm.evaluation.metrics import compute_improvement, format_results_table
+from mcts_llm.inference.vllm_client import VLLMClient
+from mcts_llm.mcts.tree import MCTSConfig, MCTSTree
+from mcts_llm.rewards.accuracy import accuracy_reward_func
+from mcts_llm.rewards.format_reward import format_reward_func
+from mcts_llm.rewards.qvalue_reward import build_qvalue_reward_from_traces
+from mcts_llm.training.data_loader import load_processed_datasets, prepare_grpo_dataset
+from mcts_llm.training.grpo_runner import run_grpo_training
 
 logger = logging.getLogger(__name__)
 console = Console()

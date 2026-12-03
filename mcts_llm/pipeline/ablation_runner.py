@@ -16,18 +16,18 @@ from pathlib import Path
 
 from datasets import Dataset
 
-from src.evaluation.evaluator import evaluate_model
-from src.evaluation.metrics import format_results_table
-from src.rewards.accuracy import accuracy_reward_func
-from src.rewards.format_reward import format_reward_func
-from src.rewards.qvalue_reward import build_qvalue_reward_from_traces
-from src.training.data_loader import (
+from mcts_llm.evaluation.evaluator import evaluate_model
+from mcts_llm.evaluation.metrics import format_results_table
+from mcts_llm.rewards.accuracy import accuracy_reward_func
+from mcts_llm.rewards.format_reward import format_reward_func
+from mcts_llm.rewards.qvalue_reward import build_qvalue_reward_from_traces
+from mcts_llm.training.data_loader import (
     load_processed_datasets,
     prepare_grpo_dataset,
     prepare_sft_dataset,
 )
-from src.training.grpo_runner import run_grpo_training
-from src.training.sft_runner import run_sft_training
+from mcts_llm.training.grpo_runner import run_grpo_training
+from mcts_llm.training.sft_runner import run_sft_training
 
 logger = logging.getLogger(__name__)
 
@@ -60,7 +60,7 @@ class AblationRunner:
         # Load MCTS traces (needed for MCTS-based ablations)
         mcts_traces = None
         if self.mcts_traces_path:
-            from src.data.mcts_dataset import load_mcts_traces
+            from mcts_llm.data.mcts_dataset import load_mcts_traces
 
             mcts_traces = load_mcts_traces(self.mcts_traces_path)
 

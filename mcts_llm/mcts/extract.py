@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from src.mcts.node import MCTSNode
+from mcts_llm.mcts.node import MCTSNode
 
 
 @dataclass

@@ -1,6 +1,6 @@
 """Tests for answer extraction from model outputs."""
 
-from src.rewards.answer_extraction import (
+from mcts_llm.rewards.answer_extraction import (
     extract_answer,
     extract_boxed_answer,
     extract_gsm8k_answer,

@@ -1,6 +1,6 @@
 """Tests for prompt builder."""
 
-from src.inference.prompt_builder import (
+from mcts_llm.inference.prompt_builder import (
     build_action_expansion_prompt,
     build_eval_prompt,
     build_grpo_prompt,

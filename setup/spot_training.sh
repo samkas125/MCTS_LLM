@@ -36,7 +36,7 @@ aws s3 sync "${S3_PREFIX}/processed/" data/processed/ --quiet 2>/dev/null || tru
 if [ ! -f "data/processed/train_combined.jsonl" ]; then
     echo "Processed data not found. Downloading and preprocessing..."
     make download-data
-    python -c "from src.data.preprocess import preprocess_all; preprocess_all('data/raw', 'data/processed')"
+    python -c "from mcts_llm.data.preprocess import preprocess_all; preprocess_all('data/raw', 'data/processed')"
     aws s3 sync data/processed/ "${S3_PREFIX}/processed/" --quiet
 fi
 

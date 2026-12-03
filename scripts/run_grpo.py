@@ -6,10 +6,10 @@ import logging
 from datasets import load_dataset, load_from_disk
 from rich.logging import RichHandler
 
-from src.rewards.accuracy import accuracy_reward_func
-from src.rewards.format_reward import format_reward_func
-from src.training.data_loader import prepare_grpo_dataset
-from src.training.grpo_runner import run_grpo_training
+from mcts_llm.rewards.accuracy import accuracy_reward_func
+from mcts_llm.rewards.format_reward import format_reward_func
+from mcts_llm.training.data_loader import prepare_grpo_dataset
+from mcts_llm.training.grpo_runner import run_grpo_training
 
 logging.basicConfig(
     level=logging.INFO,
@@ -61,8 +61,8 @@ def main():
     reward_weights = [1.0, 0.1]
 
     if args.mcts_traces:
-        from src.data.mcts_dataset import load_mcts_traces
-        from src.rewards.qvalue_reward import build_qvalue_reward_from_traces
+        from mcts_llm.data.mcts_dataset import load_mcts_traces
+        from mcts_llm.rewards.qvalue_reward import build_qvalue_reward_from_traces
 
         mcts_traces = load_mcts_traces(args.mcts_traces)
         qvalue_reward = build_qvalue_reward_from_traces(mcts_traces)

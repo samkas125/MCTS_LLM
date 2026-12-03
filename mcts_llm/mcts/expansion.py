@@ -10,10 +10,10 @@ from __future__ import annotations
 import re
 from typing import Optional
 
-from src.inference.prompt_builder import build_action_expansion_prompt
-from src.inference.vllm_client import VLLMClient
-from src.mcts.node import MCTSNode
-from src.sandbox.executor import execute_code_safely
+from mcts_llm.inference.prompt_builder import build_action_expansion_prompt
+from mcts_llm.inference.vllm_client import VLLMClient
+from mcts_llm.mcts.node import MCTSNode
+from mcts_llm.sandbox.executor import execute_code_safely
 
 
 def parse_action_and_step(completion: str) -> tuple[str, str]:

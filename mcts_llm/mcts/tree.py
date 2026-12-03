@@ -9,14 +9,14 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass, field
 
-from src.inference.vllm_client import VLLMClient
-from src.mcts.backpropagation import backpropagate
-from src.mcts.expansion import expand_node
-from src.mcts.extract import MCTSTrajectory, extract_top_trajectories, get_tree_stats
-from src.mcts.node import MCTSNode
-from src.mcts.selection import select_node
-from src.mcts.simulation import simulate_to_terminal
-from src.rewards.accuracy import check_answer_equivalence
+from mcts_llm.inference.vllm_client import VLLMClient
+from mcts_llm.mcts.backpropagation import backpropagate
+from mcts_llm.mcts.expansion import expand_node
+from mcts_llm.mcts.extract import MCTSTrajectory, extract_top_trajectories, get_tree_stats
+from mcts_llm.mcts.node import MCTSNode
+from mcts_llm.mcts.selection import select_node
+from mcts_llm.mcts.simulation import simulate_to_terminal
+from mcts_llm.rewards.accuracy import check_answer_equivalence
 
 logger = logging.getLogger(__name__)
 

@@ -9,9 +9,9 @@ import yaml
 from datasets import load_dataset, load_from_disk
 from rich.logging import RichHandler
 
-from src.data.mcts_dataset import save_mcts_traces
-from src.inference.vllm_client import VLLMClient
-from src.mcts.tree import MCTSConfig, MCTSTree
+from mcts_llm.data.mcts_dataset import save_mcts_traces
+from mcts_llm.inference.vllm_client import VLLMClient
+from mcts_llm.mcts.tree import MCTSConfig, MCTSTree
 
 logging.basicConfig(
     level=logging.INFO,

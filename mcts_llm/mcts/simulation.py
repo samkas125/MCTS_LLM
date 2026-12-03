@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from src.inference.vllm_client import VLLMClient
-from src.mcts.expansion import expand_node
-from src.mcts.node import MCTSNode
-from src.rewards.accuracy import check_answer_equivalence
+from mcts_llm.inference.vllm_client import VLLMClient
+from mcts_llm.mcts.expansion import expand_node
+from mcts_llm.mcts.node import MCTSNode
+from mcts_llm.rewards.accuracy import check_answer_equivalence
 
 
 async def simulate_to_terminal(

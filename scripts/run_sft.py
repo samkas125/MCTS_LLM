@@ -6,9 +6,9 @@ import logging
 from datasets import load_dataset, load_from_disk
 from rich.logging import RichHandler
 
-from src.data.mcts_dataset import load_mcts_traces
-from src.training.data_loader import prepare_sft_dataset
-from src.training.sft_runner import run_sft_training
+from mcts_llm.data.mcts_dataset import load_mcts_traces
+from mcts_llm.training.data_loader import prepare_sft_dataset
+from mcts_llm.training.sft_runner import run_sft_training
 
 logging.basicConfig(
     level=logging.INFO,

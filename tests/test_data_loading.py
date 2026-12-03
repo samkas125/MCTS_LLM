@@ -1,6 +1,6 @@
 """Tests for data preprocessing."""
 
-from src.data.preprocess import extract_boxed_answer, extract_gsm8k_answer
+from mcts_llm.data.preprocess import extract_boxed_answer, extract_gsm8k_answer
 
 
 def test_gsm8k_answer_extraction():

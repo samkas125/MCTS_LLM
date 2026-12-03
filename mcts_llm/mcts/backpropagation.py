@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from src.mcts.node import MCTSNode
+from mcts_llm.mcts.node import MCTSNode
 
 
 def backpropagate(node: MCTSNode, reward: float) -> None:

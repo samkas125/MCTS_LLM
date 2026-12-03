@@ -2,7 +2,7 @@
 
 import pytest
 
-from src.evaluation.evaluator import require_full_model
+from mcts_llm.evaluation.evaluator import require_full_model
 
 
 def test_adapter_is_rejected(tmp_path):

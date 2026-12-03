@@ -4,7 +4,7 @@ import asyncio
 
 import pytest
 
-from src.mcts.tree import MCTSConfig, MCTSTree
+from mcts_llm.mcts.tree import MCTSConfig, MCTSTree
 
 
 class ScriptedClient:

@@ -13,11 +13,11 @@ test:
 	pytest tests/ -v
 
 lint:
-	ruff check src/ tests/ scripts/
-	ruff format --check src/ tests/ scripts/
+	ruff check mcts_llm/ tests/ scripts/
+	ruff format --check mcts_llm/ tests/ scripts/
 
 format:
-	ruff format src/ tests/ scripts/
+	ruff format mcts_llm/ tests/ scripts/
 
 # vLLM server for MCTS data generation (full GPU)
 vllm-server:
@@ -25,10 +25,10 @@ vllm-server:
 
 # Data pipeline
 download-data:
-	python -c "from src.data.download import download_all_datasets; download_all_datasets('data/raw')"
+	python -c "from mcts_llm.data.download import download_all_datasets; download_all_datasets('data/raw')"
 
 preprocess:
-	python -c "from src.data.preprocess import preprocess_all; preprocess_all('data/raw', 'data/processed')"
+	python -c "from mcts_llm.data.preprocess import preprocess_all; preprocess_all('data/raw', 'data/processed')"
 
 # Download + preprocess in one step
 setup-data: download-data preprocess

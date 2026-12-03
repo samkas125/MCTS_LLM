@@ -9,9 +9,9 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from datasets import load_dataset
 
-from src.inference.vllm_client import VLLMClient
-from src.mcts.node import MCTSNode
-from src.mcts.tree import MCTSConfig, MCTSTree
+from mcts_llm.inference.vllm_client import VLLMClient
+from mcts_llm.mcts.node import MCTSNode
+from mcts_llm.mcts.tree import MCTSConfig, MCTSTree
 
 
 def print_tree(node: MCTSNode, indent: int = 0, max_text: int = 80) -> None:

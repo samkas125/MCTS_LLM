@@ -5,10 +5,10 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from src.mcts.backpropagation import backpropagate
-from src.mcts.extract import extract_top_trajectories, get_tree_stats
-from src.mcts.node import MCTSNode
-from src.mcts.selection import select_node
+from mcts_llm.mcts.backpropagation import backpropagate
+from mcts_llm.mcts.extract import extract_top_trajectories, get_tree_stats
+from mcts_llm.mcts.node import MCTSNode
+from mcts_llm.mcts.selection import select_node
 
 
 def test_manual_mcts_tree():

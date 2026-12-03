@@ -2,9 +2,9 @@
 
 import pytest
 
-from src.rewards.accuracy import HAS_MATH_VERIFY, accuracy_reward_func, check_answer_equivalence
-from src.rewards.format_reward import format_reward_func
-from src.rewards.qvalue_reward import QValueRewardFunction
+from mcts_llm.rewards.accuracy import HAS_MATH_VERIFY, accuracy_reward_func, check_answer_equivalence
+from mcts_llm.rewards.format_reward import format_reward_func
+from mcts_llm.rewards.qvalue_reward import QValueRewardFunction
 
 
 # --- check_answer_equivalence ---
