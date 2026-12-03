@@ -1,304 +1,117 @@
-# MCTS-Guided Reasoning Trace Synthesis for LLM Self-Improvement
+# MCTS_LLM
 
-A research project that combines **Monte Carlo Tree Search (MCTS)** data generation with **GRPO reinforcement learning** to create a self-improving loop for small language models on mathematical reasoning.
+A pipeline for improving small language models at math by alternating **Monte Carlo Tree Search** (MCTS) with **GRPO** reinforcement learning.
 
-> **The core idea**: MCTS generates high-quality reasoning traces annotated with step-level quality signals (Q-values). Those signals then fuel GRPO training — creating a feedback loop where each round of search produces better training data, and each round of training produces a better search policy.
+> **Status: research pipeline, no published results.** The search, rewards, data handling and evaluation helpers are covered by CPU tests. GPU training has not been rerun since the last refactor. Read [known limitations](#known-limitations) before using it, especially the one about the Q-value reward.
 
-This bridges two approaches that have not previously been combined for math reasoning:
-- **rStar-Math** (MCTS + SFT) — uses tree search to generate data, trains via supervised fine-tuning
-- **DeepSeek-R1** (GRPO, no MCTS) — uses reinforcement learning, but generates training data via simple sampling
+## How it works
 
-**Target**: Qwen2.5-Math-1.5B on a single A100 80GB, trained on GSM8K + MATH, evaluated on GSM8K test and MATH-500.
-
----
-
-## How It Works
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│                   Self-Improvement Loop                      │
-│                                                             │
-│  ┌──────────┐    ┌──────────┐    ┌──────────┐              │
-│  │  MCTS    │───▶│  GRPO    │───▶│  MCTS    │  (repeat)    │
-│  │  Phase   │    │  Phase   │    │  Phase   │              │
-│  └──────────┘    └──────────┘    └──────────┘              │
-│                                                             │
-│  Round 0 policy → MCTS generates traces + Q-values         │
-│  Q-values become process rewards → GRPO trains Round 1      │
-│  Round 1 policy → better MCTS exploration → ...            │
-└─────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart LR
+  A[Current model<br/>served by vLLM] --> B[MCTS over<br/>reasoning steps]
+  B --> C[Traces with<br/>Q-values]
+  C --> D[GRPO training<br/>QLoRA]
+  D --> E[Evaluate on GSM8K<br/>and MATH-500]
+  E -->|next round| A
 ```
 
-**MCTS Phase**: For each training problem, run tree search using the current model via vLLM. Each node is a reasoning step (natural language + Python code). Code is executed in a sandbox; only steps with valid code are kept. Q-values are backpropagated from terminal nodes (+1 correct, -1 incorrect). Top-2 trajectories per problem are saved.
+**Search.** Each tree node is one reasoning step. The model first picks an action, as in rStar:
 
-**GRPO Phase**: Train using TRL's GRPOTrainer with three reward signals:
-1. **Accuracy reward** — did the model get the right answer? (weight 1.0)
-2. **Format reward** — did it use proper reasoning structure? (weight 0.1)
-3. **Q-value reward** — bonus based on MCTS-derived problem difficulty (weight 0.5) ← *novel contribution*
+| Action | Meaning |
+|---|---|
+| A1 | Write the next single step |
+| A2 | Write the full remaining solution with a `\boxed{}` answer (allowed only from depth 3 by default) |
+| A3 | Pose and answer a sub-question |
 
----
+Nodes are selected with UCT. Python code in a step runs in a subprocess, and steps whose code fails are dropped. Rollouts end in +1 (correct) or -1 (wrong), and the values are averaged back up the tree. The best correct paths are saved as traces.
 
-## Project Structure
+**Training.** TRL's `GRPOTrainer` with QLoRA and a weighted sum of rewards:
 
-```
-MCTS_LLM/
-├── src/
-│   ├── mcts/           # MCTS engine (node, UCT selection, expansion, simulation, backprop)
-│   ├── sandbox/        # Safe Python code execution with timeout + pattern checks
-│   ├── inference/      # Async vLLM client + Qwen2.5-Math prompt builder
-│   ├── rewards/        # Accuracy, format, and Q-value reward functions
-│   ├── training/       # GRPO runner (TRL + QLoRA), SFT baseline, data loader
-│   ├── evaluation/     # Evaluator (vLLM batch inference on GSM8K/MATH-500)
-│   ├── pipeline/       # Self-improvement loop + ablation runner
-│   └── data/           # Dataset download, preprocessing, curriculum
-├── scripts/            # Entry-point scripts (run_mcts, run_grpo, run_eval, etc.)
-├── configs/            # YAML configs for MCTS, GRPO, SFT, eval, vLLM
-├── setup/                # AWS setup scripts and instance guide
-├── tests/              # Unit + integration tests (77 tests, all passing)
-└── docs/               # Detailed implementation plan
-```
+| Reward | Weight | Measures |
+|---|---|---|
+| Accuracy | 1.0 | Final answer matches, checked symbolically with `math-verify` |
+| Format | 0.1 | Visible reasoning and a boxed answer |
+| Q-value | 0.5 | Average Q of the best trace for that problem (see limitations) |
 
----
+**Data.** Training uses GSM8K train. Evaluation uses GSM8K test and MATH-500.
 
-## What You Need to Fill In
+## Setup
 
-Before running anything, you need credentials for three services. Copy `.env.example` to `.env` and fill in these values:
+Training and search need a CUDA GPU. Python 3.10 or newer.
 
 ```bash
-cp .env.example .env
+git clone https://github.com/samkas125/MCTS_LLM && cd MCTS_LLM
+pip install -e ".[dev]"
+cp .env.example .env     # add your tokens; .env is ignored by git
+make setup-data          # download and preprocess GSM8K and MATH-500
 ```
 
-Open `.env` and set the following:
+`setup/setup.sh` does this on a fresh RunPod or EC2 machine. It also installs system packages and edits `~/.bashrc`, so read it first. See [docs/aws.md](docs/aws.md) for AWS.
 
-### 1. HuggingFace Token — **Required**
-Needed to download `Qwen/Qwen2.5-Math-1.5B` from HuggingFace.
+## Usage
 
-```
-HF_TOKEN=hf_xxxxxxxxxxxxxxxxxxxx
-```
-
-Get it at: [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens) → **New token** → role: **Read**
-
-### 2. Weights & Biases API Key — **Required** (for experiment tracking)
-All training metrics, rewards, and completions are logged to wandb automatically.
-
-```
-WANDB_API_KEY=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-WANDB_PROJECT=mcts-grpo
-```
-
-Get it at: [wandb.ai/settings](https://wandb.ai/settings) → **API keys** → copy the key
-
-### 3. AWS S3 Bucket — **Required for AWS** (not needed for local runs)
-Used to sync checkpoints and MCTS traces between training phases, and to survive spot instance interruptions.
-
-```
-S3_BUCKET=your-bucket-name
-AWS_DEFAULT_REGION=us-east-1
-```
-
-Create a bucket: `aws s3 mb s3://your-bucket-name`
-
----
-
-## Running on AWS (Step-by-Step)
-
-### Step 1 — Launch an EC2 Instance
-
-Recommended instance: **`p4de.24xlarge`** (1× A100 80GB, the target for this project).
-For development/testing: **`g5.2xlarge`** (1× A10G 24GB, much cheaper).
-
-In the AWS console:
-1. Go to **EC2 → Launch Instance**
-2. Search for AMI: `Deep Learning AMI GPU PyTorch 2` (Ubuntu 22.04)
-3. Select instance type: `p4de.24xlarge` (or `g5.2xlarge` for dev)
-4. Add storage:
-   - Root volume: **200 GB** gp3
-   - Additional volume: **500 GB** gp3 (for data and checkpoints)
-5. Configure security group: allow **SSH (port 22)** from your IP
-6. Launch with your key pair
-
-> **Cost tip**: Use **Spot Instances** — typically 60-70% cheaper. The training scripts handle spot interruptions automatically by syncing to S3.
-
-### Step 2 — Connect and Clone
+**Full loop.** Starts and stops the vLLM server itself:
 
 ```bash
-ssh -i your-key.pem ubuntu@<your-instance-ip>
-git clone https://github.com/your-username/MCTS_LLM.git
-cd MCTS_LLM
+python scripts/run_loop.py --model Qwen/Qwen2.5-Math-1.5B --num-rounds 3 --problems-per-round 100
 ```
 
-### Step 3 — Set Your Credentials
+**Individual stages:**
 
 ```bash
-cp .env.example .env
-nano .env   # Fill in HF_TOKEN, WANDB_API_KEY, S3_BUCKET
-```
+bash scripts/start_vllm_server.sh Qwen/Qwen2.5-Math-1.5B   # separate terminal; stop it before training
 
-### Step 4 — Run Setup
+python scripts/inspect_tree.py --index 0                   # print one search tree
+python scripts/run_mcts.py --max-problems 100              # write traces to data/mcts_traces/round_0
 
-This installs all dependencies, authenticates HuggingFace and wandb, and creates the required directories.
-
-```bash
-bash setup/setup.sh
-source .venv/bin/activate
-```
-
-The script will print a GPU check at the end. You should see something like:
-```
-CUDA available: True
-GPU count: 1
-GPU: NVIDIA A100-SXM4-80GB
-```
-
-### Step 5 — Download and Preprocess Data
-
-```bash
-make download-data
-python -c "from src.data.preprocess import preprocess_all; preprocess_all('data/raw', 'data/processed')"
-```
-
-This downloads GSM8K (7,473 train / 1,319 test) and MATH (7,500 train / 5,000 test) from HuggingFace and preprocesses them into a unified format. Takes ~5 minutes.
-
-### Step 6 — Run the Full Pipeline
-
-Use **tmux** so your session survives SSH disconnects:
-
-```bash
-tmux new -s training
-```
-
-Inside tmux, split into two panes (`Ctrl+B %`):
-
-**Pane 1 — Start the vLLM server** (needed for MCTS data generation):
-```bash
-source .venv/bin/activate
-make vllm-server
-```
-
-Wait until you see `INFO: Application startup complete`. Then switch to pane 2 (`Ctrl+B →`):
-
-**Pane 2 — Run the self-improvement loop**:
-```bash
-source .venv/bin/activate
-make loop
-```
-
-This runs all 3 rounds automatically:
-- **Round 0**: MCTS on 15K problems (~25 hrs) → GRPO training (~3-5 days) → eval
-- **Round 1**: MCTS with improved model → GRPO → eval
-- **Round 2**: Final round → eval
-
-Results are logged to wandb and saved to `outputs/results_log.json`.
-
-### Step 7 — Monitor Progress
-
-```bash
-# GPU usage
-nvtop
-
-# CPU/memory
-htop
-
-# Training logs
-tail -f outputs/logs/training.log
-
-# Check wandb
-# Open https://wandb.ai/your-username/mcts-grpo in your browser
-```
-
----
-
-## Running Individual Phases
-
-If you want to run phases separately (e.g., run MCTS one day, train the next):
-
-```bash
-# Phase 1: Generate MCTS traces only
-python scripts/run_mcts.py --dataset data/processed/train_combined \
-    --output-dir data/mcts_traces/round_0 \
-    --max-problems 1000   # Start with a small subset
-
-# Phase 2: Train with GRPO (uses MCTS Q-value rewards if traces exist)
-python scripts/run_grpo.py \
-    --mcts-traces data/mcts_traces/round_0 \
-    --output-dir outputs/checkpoints \
-    --round 0
-
-# Phase 3: Evaluate a checkpoint
-python scripts/run_eval.py \
-    --model outputs/checkpoints/grpo_round_0/final \
-    --output-dir outputs/eval_results
-
-# Run ablation experiments
-python scripts/run_ablations.py \
-    --mcts-traces data/mcts_traces/round_0
-```
-
----
-
-## Running on AWS with Spot Instances
-
-The spot training script handles automatic checkpointing to S3 on interruption:
-
-```bash
-# On your instance:
-bash setup/spot_training.sh 0   # Run round 0
-bash setup/spot_training.sh 1   # Run round 1 (downloads round 0 results from S3 first)
-```
-
-If your spot instance is interrupted mid-training, just launch a new instance and re-run the same command — it will resume from the last S3 checkpoint.
-
----
-
-## Running Tests Locally
-
-```bash
-conda activate mctsllm   # or: source .venv/bin/activate
-pytest tests/ -v
-```
-
-Tests that don't require a GPU (77 tests) run fully offline. The one GPU-dependent test is automatically skipped if no CUDA device is found.
-
----
-
-## Configuration
-
-All hyperparameters live in `configs/`. Key settings:
-
-| File | What to change |
-|------|---------------|
-| `configs/mcts_config.yaml` | `num_rollouts` (8 default), `num_candidates` (4), `max_depth` (10) |
-| `configs/grpo_config.yaml` | `num_generations` (8), `learning_rate` (1e-5), `num_train_epochs` (1) |
-| `configs/grpo_config.yaml` → `rewards` | Weights for accuracy (1.0), format (0.1), Q-value (0.5) |
-| `configs/vllm_config.yaml` | `gpu_memory_utilization` (0.9 for MCTS, 0.3 for GRPO colocate) |
-
----
-
-## Ablation Experiments
-
-Five experiments are configured to isolate the contribution of each component:
-
-| Experiment | What it tests |
-|-----------|---------------|
-| `mcts_grpo_full` | Full system (MCTS data + GRPO + Q-value reward) |
-| `mcts_grpo_no_qvalue` | Does the Q-value reward add value? |
-| `mcts_sft` | Does GRPO beat SFT given the same MCTS data? |
-| `grpo_only` | Does MCTS data improve GRPO vs. online sampling? |
-| `base_model` | Zero-shot baseline (no training) |
-
-```bash
+python scripts/run_grpo.py --mcts-traces data/mcts_traces/round_0
+python scripts/run_sft.py  --mcts-traces data/mcts_traces/round_0
+python scripts/run_eval.py --model outputs/checkpoints/grpo_round_0/final
 python scripts/run_ablations.py --mcts-traces data/mcts_traces/round_0
 ```
 
-Results are saved to `outputs/ablations/comparison.json` and printed as a table.
+The ablations compare the base model, GRPO without MCTS, SFT on MCTS traces, and GRPO with the Q-value reward.
 
----
+Settings live in `configs/`. The model and dataset are set with command-line flags. Most scripts default to Qwen2.5-Math-1.5B, but `run_loop.py` defaults to the 7B model. `run_loop.py` takes its search settings from flags and code defaults, not from `mcts_config.yaml`.
 
-## References
+## Layout
 
-- **rStar-Math** (Microsoft Research, arXiv:2501.04519) — MCTS + SFT for math reasoning
-- **DeepSeek-R1** (arXiv:2501.12948) — GRPO for reasoning via pure RL
-- **DeepSeekMath** (arXiv:2402.03300) — GRPO algorithm
-- **OmegaPRM** (arXiv:2406.06592) — Automated process supervision via MCTS
-- **"Let's Verify Step by Step"** (arXiv:2305.20050) — Process reward models
+```text
+mcts_llm/
+  mcts/         tree, node, UCT selection, expansion, rollouts, trace extraction
+  inference/    vLLM client and prompts
+  sandbox/      subprocess execution of model-written Python
+  rewards/      accuracy, format and Q-value rewards; answer extraction
+  data/         dataset download, preprocessing, saving and loading traces
+  training/     GRPO and SFT runners, dataset formatting
+  evaluation/   GSM8K and MATH-500 evaluation, metrics
+  pipeline/     self-improvement loop, ablations
+scripts/        command-line entry points
+configs/        MCTS, GRPO and SFT settings
+tests/          unit and integration tests
+setup/          machine setup and spot-instance scripts
+docs/           AWS guide and the original design document
+```
+
+## Tests
+
+```bash
+make test
+make lint
+```
+
+The tests run without a GPU, using a scripted model for the search. One GPU check is skipped when CUDA is missing. Symbolic-answer tests need `math-verify`.
+
+## Known limitations
+
+1. **The Q-value reward has no effect on GRPO as written.** Every completion for a problem gets the same bonus, and GRPO subtracts the mean reward of the group, so the bonus cancels. A test documents this (`test_qvalue_reward_is_constant_within_a_problem`). A useful version must score each completion's own steps, for example with a process reward model trained on search data.
+2. **Traces keep only correct paths.** Training a step-level reward model would need the failed branches too.
+3. **Q-values are noisy.** With 8 rollouts per problem, many nodes are visited only a few times.
+4. **The search and training prompts differ.** Search uses action-style steps, while GRPO and evaluation use a plain chain-of-thought prompt.
+5. **The sandbox is not a security boundary.** It uses a pattern blocklist, an import allowlist and a timeout (plus a memory limit on Linux), and hides environment variables. Run it on a disposable machine.
+6. **LoRA is merged into a 4-bit model** before saving. Check the merged model's accuracy against the adapter before trusting a round.
+7. **No seed control.** The training configs do not expose a seed, so compare several runs before claiming a difference.
+
+## Related work
+
+[rStar](https://arxiv.org/abs/2408.06195) and [rStar-Math](https://arxiv.org/abs/2501.04519) (MCTS for math reasoning), [Math-Shepherd](https://arxiv.org/abs/2312.08935) (step rewards from rollouts), [DeepSeekMath](https://arxiv.org/abs/2402.03300) (GRPO), [Let's Verify Step by Step](https://arxiv.org/abs/2305.20050) (process supervision).
