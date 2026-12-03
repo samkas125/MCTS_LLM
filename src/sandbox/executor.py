@@ -3,6 +3,7 @@
 import os
 import platform
 import subprocess
+import sys
 import tempfile
 
 FORBIDDEN_PATTERNS = [
@@ -117,13 +118,13 @@ def execute_code_safely(
             tmp_path = tmp.name
 
         result = subprocess.run(
-            ["python3", tmp_path],
+            [sys.executable, tmp_path],
             capture_output=True,
             text=True,
             timeout=timeout_seconds,
+            # Minimal environment: model-written code must not see API keys
             env={
-                **os.environ,
-                "PYTHONPATH": "",
+                "PATH": os.environ.get("PATH", ""),
                 "PYTHONDONTWRITEBYTECODE": "1",
             },
         )
