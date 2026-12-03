@@ -1,4 +1,4 @@
-"""Q-value process reward from MCTS trajectories (novel contribution).
+"""Q-value process reward from MCTS trajectories.
 
 Uses MCTS Q-values as a step-level process reward signal during GRPO training.
 This bridges process supervision (Lightman et al.) with RL training — DeepSeek-R1
@@ -33,7 +33,7 @@ class QValueRewardFunction:
             mcts_data: Mapping of problem_id -> best trajectory dict with keys:
                        'avg_q_value', 'visit_counts', 'q_values'
             step_weight_by_visits: If True, scale reward by normalized visit counts
-                                  (novel contribution: crux-move weighting)
+                                  (crux-move weighting)
             max_reward: Maximum reward value (Q-values are normalized to [0, max_reward])
         """
         self.mcts_data = mcts_data

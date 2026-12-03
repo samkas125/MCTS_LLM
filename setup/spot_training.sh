@@ -26,6 +26,8 @@ cleanup() {
 }
 trap cleanup SIGTERM SIGINT
 
+if [ -f .venv/bin/activate ]; then source .venv/bin/activate; fi
+
 # --- Sync latest data from S3 ---
 echo "Downloading data from S3..."
 aws s3 sync "${S3_PREFIX}/outputs/" outputs/ --quiet 2>/dev/null || true
@@ -41,7 +43,6 @@ if [ ! -f "data/processed/train_combined.jsonl" ]; then
 fi
 
 # --- Run pipeline phase ---
-source .venv/bin/activate
 
 echo "Starting pipeline for round ${ROUND}..."
 python scripts/run_loop.py --round "$ROUND"

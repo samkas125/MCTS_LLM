@@ -3,7 +3,7 @@
 # Works as root (RunPod) or with sudo (EC2).
 # Usage:
 #   bash setup/setup.sh
-#   source .venv/bin/activate  (EC2 only — RunPod uses system Python)
+# Installs into the active Python environment.
 
 set -euo pipefail
 
@@ -66,19 +66,21 @@ if ! grep -q "MCTS_LLM" ~/.bashrc 2>/dev/null; then
 fi
 export PYTHONPATH="${REPO_DIR}:${PYTHONPATH:-}"
 
-# --- Redirect HuggingFace/pip caches to network volume (/workspace) ---
-CACHE_ROOT="/workspace/.cache"
-mkdir -p "${CACHE_ROOT}/huggingface/datasets"
-if ! grep -q "HF_HOME" ~/.bashrc 2>/dev/null; then
-    echo "export HF_HOME=${CACHE_ROOT}/huggingface" >> ~/.bashrc
-    echo "export HF_DATASETS_CACHE=${CACHE_ROOT}/huggingface/datasets" >> ~/.bashrc
-    echo "export TRANSFORMERS_CACHE=${CACHE_ROOT}/huggingface/transformers" >> ~/.bashrc
-    echo "export PIP_CACHE_DIR=${CACHE_ROOT}/pip" >> ~/.bashrc
+# --- On RunPod, keep HuggingFace/pip caches on the network volume (/workspace) ---
+if [ -d /workspace ]; then
+    CACHE_ROOT="/workspace/.cache"
+    mkdir -p "${CACHE_ROOT}/huggingface/datasets"
+    if ! grep -q "HF_HOME" ~/.bashrc 2>/dev/null; then
+        echo "export HF_HOME=${CACHE_ROOT}/huggingface" >> ~/.bashrc
+        echo "export HF_DATASETS_CACHE=${CACHE_ROOT}/huggingface/datasets" >> ~/.bashrc
+        echo "export TRANSFORMERS_CACHE=${CACHE_ROOT}/huggingface/transformers" >> ~/.bashrc
+        echo "export PIP_CACHE_DIR=${CACHE_ROOT}/pip" >> ~/.bashrc
+    fi
+    export HF_HOME="${CACHE_ROOT}/huggingface"
+    export HF_DATASETS_CACHE="${CACHE_ROOT}/huggingface/datasets"
+    export TRANSFORMERS_CACHE="${CACHE_ROOT}/huggingface/transformers"
+    export PIP_CACHE_DIR="${CACHE_ROOT}/pip"
 fi
-export HF_HOME="${CACHE_ROOT}/huggingface"
-export HF_DATASETS_CACHE="${CACHE_ROOT}/huggingface/datasets"
-export TRANSFORMERS_CACHE="${CACHE_ROOT}/huggingface/transformers"
-export PIP_CACHE_DIR="${CACHE_ROOT}/pip"
 
 # --- Download and preprocess data ---
 echo "=== Downloading and preprocessing datasets ==="

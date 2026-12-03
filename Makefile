@@ -1,10 +1,12 @@
-.PHONY: install test lint vllm-server mcts grpo sft eval loop ablations download-data preprocess setup-data
+.PHONY: install test lint format vllm-server mcts grpo sft eval loop ablations download-data preprocess setup-data
 
 export PYTHONPATH := $(shell pwd):$(PYTHONPATH)
+
+# On RunPod, keep caches on the network volume
+ifneq ($(wildcard /workspace/.),)
 export HF_HOME := /workspace/.cache/huggingface
-export HF_DATASETS_CACHE := /workspace/.cache/huggingface/datasets
-export TRANSFORMERS_CACHE := /workspace/.cache/huggingface/transformers
 export PIP_CACHE_DIR := /workspace/.cache/pip
+endif
 
 install:
 	pip install -e ".[dev]"

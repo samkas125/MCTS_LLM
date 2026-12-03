@@ -1,8 +1,4 @@
 # GRPO training hyperparameters
-model:
-  name_or_path: "Qwen/Qwen2.5-Math-7B"
-  dtype: "bfloat16"
-
 # QLoRA configuration
 qlora:
   load_in_4bit: true

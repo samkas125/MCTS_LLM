@@ -1,8 +1,4 @@
 # SFT baseline training hyperparameters
-model:
-  name_or_path: "Qwen/Qwen2.5-Math-1.5B"
-  dtype: "bfloat16"
-
 # Same QLoRA/LoRA config as GRPO for fair comparison
 qlora:
   load_in_4bit: true
