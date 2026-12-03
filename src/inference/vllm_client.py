@@ -57,7 +57,7 @@ class VLLMClient:
                     stop=stop,
                     n=n,
                 )
-                return [choice.message.content for choice in response.choices]
+                return [choice.message.content or "" for choice in response.choices]
             except BadRequestError:
                 # Prompt too long for context window — return empty list
                 return []
@@ -90,7 +90,7 @@ class VLLMClient:
             for p in prompts
         ]
         results = await asyncio.gather(*tasks)
-        return [r[0] for r in results]
+        return [r[0] if r else "" for r in results]
 
     async def generate_n_for_prompt(
         self,
@@ -129,4 +129,4 @@ class VLLMClient:
                 for _ in range(n)
             ]
             results = await asyncio.gather(*tasks)
-            return [r[0] for r in results]
+            return [r[0] for r in results if r]

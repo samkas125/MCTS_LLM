@@ -37,6 +37,7 @@ async def run_mcts(args):
         top_k_trajectories=cfg["mcts"]["top_k_trajectories"],
         sandbox_timeout=cfg["sandbox"]["timeout_seconds"],
         max_tokens_per_step=cfg["inference"]["max_tokens_per_step"],
+        min_terminal_depth=cfg["mcts"]["min_terminal_depth"],
     )
 
     # Load dataset (supports both Arrow directories and JSONL files)
@@ -99,7 +100,7 @@ def main():
     )
     parser.add_argument(
         "--dataset",
-        default="data/processed/train_combined",
+        default="data/processed/train_combined.jsonl",
         help="Path to preprocessed dataset",
     )
     parser.add_argument(

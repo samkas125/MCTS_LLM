@@ -15,6 +15,9 @@ async def simulate_to_terminal(
     vllm_client: VLLMClient,
     max_depth: int = 10,
     temperature: float = 0.8,
+    max_tokens_per_step: int = 256,
+    sandbox_timeout: int = 10,
+    min_terminal_depth: int = 3,
 ) -> float:
     """From a non-terminal leaf, greedily roll out to a terminal state.
 
@@ -28,6 +31,9 @@ async def simulate_to_terminal(
         vllm_client: vLLM client for generation.
         max_depth: Maximum tree depth to explore.
         temperature: Sampling temperature for rollout (slightly higher for diversity).
+        max_tokens_per_step: Max tokens per generated step.
+        sandbox_timeout: Timeout for code execution in seconds.
+        min_terminal_depth: Minimum depth at which a final answer is allowed.
 
     Returns:
         +1.0 if final answer matches ground_truth.
@@ -46,6 +52,9 @@ async def simulate_to_terminal(
             vllm_client,
             num_candidates=1,
             temperature=temperature,
+            max_tokens_per_step=max_tokens_per_step,
+            sandbox_timeout=sandbox_timeout,
+            min_terminal_depth=min_terminal_depth,
         )
 
         if not children:

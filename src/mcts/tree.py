@@ -118,6 +118,9 @@ class MCTSTree:
                         vllm_client,
                         max_depth=cfg.max_depth,
                         temperature=cfg.rollout_temperature,
+                        max_tokens_per_step=cfg.max_tokens_per_step,
+                        sandbox_timeout=cfg.sandbox_timeout,
+                        min_terminal_depth=cfg.min_terminal_depth,
                     )
 
                 backpropagate(child, reward)

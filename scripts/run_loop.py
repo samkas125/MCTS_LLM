@@ -52,6 +52,9 @@ def main():
         vllm_base_url=args.vllm_url,
         problems_per_round=args.problems_per_round,
         skip_mcts=args.skip_mcts,
+        mcts_config=MCTSConfig(
+            num_rollouts=args.mcts_rollouts, num_candidates=args.mcts_candidates
+        ),
     )
 
     logger.info(f"Self-improvement loop complete. {len(results)} rounds executed.")
