@@ -1,11 +1,11 @@
 """Run ablation experiments comparing MCTS+GRPO against baselines.
 
 Ablations:
-    1. MCTS+GRPO (main system) — full pipeline with Q-value reward
-    2. MCTS+GRPO (no Q-value) — GRPO with MCTS data but no Q-value reward
-    3. MCTS+SFT — SFT training on MCTS trajectories
-    4. GRPO-only — GRPO without MCTS data (no Q-value reward)
-    5. Base model — zero-shot evaluation
+    1. Base model: zero-shot evaluation
+    2. GRPO only: accuracy and format rewards. This is also the "no Q-value" control,
+       because MCTS traces enter GRPO only through the Q-value reward
+    3. MCTS+SFT: supervised training on MCTS trajectories
+    4. MCTS+GRPO: adds the Q-value reward
 """
 
 from __future__ import annotations
@@ -101,21 +101,7 @@ class AblationRunner:
                 sft_path, gsm8k_test, math500_test
             )
 
-            # Ablation 4: MCTS+GRPO without Q-value reward
-            logger.info("=== Ablation: MCTS+GRPO (no Q-value) ===")
-            no_q_path = run_grpo_training(
-                model_name_or_path=self.base_model,
-                train_dataset=grpo_dataset,
-                reward_funcs=[accuracy_reward_func, format_reward_func],
-                reward_weights=[1.0, 0.1],
-                output_dir=str(self.output_dir / "ablations"),
-                round_num=1,
-            )
-            results["mcts_grpo_no_qvalue"] = evaluate_model(
-                no_q_path, gsm8k_test, math500_test
-            )
-
-            # Ablation 5: MCTS+GRPO with Q-value reward (main system)
+            # Ablation 4: MCTS+GRPO with Q-value reward (main system)
             logger.info("=== Ablation: MCTS+GRPO (full) ===")
             qvalue_reward = build_qvalue_reward_from_traces(mcts_traces)
             full_path = run_grpo_training(
@@ -128,7 +114,7 @@ class AblationRunner:
                 ],
                 reward_weights=[1.0, 0.1, 0.5],
                 output_dir=str(self.output_dir / "ablations"),
-                round_num=2,
+                round_num=1,
             )
             results["mcts_grpo_full"] = evaluate_model(
                 full_path, gsm8k_test, math500_test

@@ -161,3 +161,10 @@ def test_qvalue_reward_visit_boost():
 
     # Hard problem (high visit counts) should get boosted
     assert hard_reward > easy_reward
+
+
+def test_qvalue_reward_is_constant_within_a_problem():
+    """Documents a known limitation: GRPO subtracts the group mean, so this bonus cancels out."""
+    reward_fn = QValueRewardFunction({"p": {"avg_q_value": 0.3, "visit_counts": [2, 9]}})
+    rewards = reward_fn(["good answer", "bad answer", ""], problem_id=["p"] * 3)
+    assert len(set(rewards)) == 1
