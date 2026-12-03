@@ -10,7 +10,9 @@
 | `p4de.24xlarge` | 8x A100 80GB | 640 GB | Full training, large batches | ~$40.97/hr |
 | `p5.48xlarge` | 8x H100 | 640 GB | Fastest training | ~$98.32/hr |
 
-**Recommended for this project**: A single `p4de.24xlarge` A100 80GB is the target. For cost savings, use **Spot Instances** (typically 60-70% cheaper). For development, use `g5.2xlarge`.
+The prices are rough and may be out of date, so check AWS before launching.
+
+**Which one to use**: the code trains on a single GPU. The `p4d`, `p4de` and `p5.48xlarge` instances have 8 GPUs, so seven would sit idle. Use `g5.2xlarge` for development. For one A100 80GB, a single-GPU provider such as RunPod is usually a better fit. Spot Instances are cheaper but can be interrupted.
 
 ## AMI
 
@@ -40,7 +42,7 @@ Search: `Deep Learning AMI GPU PyTorch 2` in the AMI catalog.
 # 1. Launch instance (CLI example)
 aws ec2 run-instances \
     --image-id ami-XXXXXXXXX \
-    --instance-type p4de.24xlarge \
+    --instance-type g5.2xlarge \
     --key-name your-key \
     --security-group-ids sg-XXXXXXXXX \
     --block-device-mappings '[{"DeviceName":"/dev/sda1","Ebs":{"VolumeSize":200,"VolumeType":"gp3"}},{"DeviceName":"/dev/sdf","Ebs":{"VolumeSize":500,"VolumeType":"gp3"}}]' \
@@ -50,7 +52,7 @@ aws ec2 run-instances \
 ssh -i your-key.pem ubuntu@<instance-ip>
 
 # 3. Clone and setup
-git clone <your-repo-url> MCTS_LLM
+git clone https://github.com/samkas125/MCTS_LLM MCTS_LLM
 cd MCTS_LLM
 cp .env.example .env
 # Edit .env with your WANDB_API_KEY and HF_TOKEN
