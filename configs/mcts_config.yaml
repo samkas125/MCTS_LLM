@@ -9,14 +9,6 @@ mcts:
   top_k_trajectories: 2          # Extract top-k trajectories per problem
   min_terminal_depth: 3          # Min child depth at which A2 (final answer) is allowed
 
-# Adaptive compute allocation
-adaptive:
-  enabled: true
-  easy_rollouts: 2               # Rollouts for easy problems (solve rate > 0.7)
-  hard_rollouts: 16              # Rollouts for hard problems (solve rate < 0.3)
-  easy_threshold: 0.7
-  hard_threshold: 0.3
-
 # Code execution sandbox
 sandbox:
   timeout_seconds: 10

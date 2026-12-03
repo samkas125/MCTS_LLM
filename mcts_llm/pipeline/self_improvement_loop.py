@@ -24,7 +24,7 @@ from datasets import Dataset
 from rich.console import Console
 from rich.progress import Progress, SpinnerColumn, TextColumn
 
-from mcts_llm.data.mcts_dataset import load_mcts_traces, save_mcts_traces
+from mcts_llm.data.traces import load_mcts_traces, save_mcts_traces
 from mcts_llm.evaluation.evaluator import (
     async_evaluate_model,
     require_full_model,

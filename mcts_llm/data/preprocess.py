@@ -8,35 +8,7 @@ from pathlib import Path
 
 from datasets import Dataset, load_dataset
 
-
-def extract_gsm8k_answer(answer_text: str) -> str:
-    """Extract numeric answer from GSM8K format ('#### <number>')."""
-    match = re.search(r"####\s*(.+)", answer_text)
-    if match:
-        return match.group(1).strip().replace(",", "")
-    return answer_text.strip()
-
-
-def extract_boxed_answer(solution_text: str) -> str:
-    """Extract answer from \\boxed{...} in MATH format, handling nested braces."""
-    matches = list(re.finditer(r"\\boxed\{", solution_text))
-    if not matches:
-        return solution_text.strip()
-
-    last_match = matches[-1]
-    start = last_match.end()
-    depth = 1
-    i = start
-    while i < len(solution_text) and depth > 0:
-        if solution_text[i] == "{":
-            depth += 1
-        elif solution_text[i] == "}":
-            depth -= 1
-        i += 1
-
-    if depth == 0:
-        return solution_text[start : i - 1].strip()
-    return solution_text.strip()
+from mcts_llm.rewards.answer_extraction import extract_boxed_answer, extract_gsm8k_answer
 
 
 def preprocess_gsm8k(dataset: Dataset) -> Dataset:
@@ -46,7 +18,7 @@ def preprocess_gsm8k(dataset: Dataset) -> Dataset:
         return {
             "problem_id": f"gsm8k_{idx}",
             "problem": example["question"],
-            "solution": extract_gsm8k_answer(example["answer"]),
+            "solution": extract_gsm8k_answer(example["answer"]) or example["answer"].strip(),
             "source": "gsm8k",
             "level": 0,
             "subject": "arithmetic",
@@ -68,7 +40,7 @@ def preprocess_math500(dataset: Dataset) -> Dataset:
         return {
             "problem_id": f"math500_{idx}",
             "problem": example["problem"],
-            "solution": example.get("answer", extract_boxed_answer(example.get("solution", ""))),
+            "solution": example.get("answer") or extract_boxed_answer(example["solution"]),
             "source": "math500",
             "level": level,
             "subject": example.get("subject", "unknown"),

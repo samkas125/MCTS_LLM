@@ -13,6 +13,7 @@ from typing import Optional
 from mcts_llm.inference.prompt_builder import build_action_expansion_prompt
 from mcts_llm.inference.vllm_client import VLLMClient
 from mcts_llm.mcts.node import MCTSNode
+from mcts_llm.rewards.answer_extraction import extract_boxed_answer
 from mcts_llm.sandbox.executor import execute_code_safely
 
 
@@ -49,31 +50,13 @@ def parse_step_and_code(completion: str) -> tuple[str, str]:
 
 
 def check_terminal(completion: str) -> tuple[bool, Optional[str]]:
-    """Check if a completion contains \\boxed{answer} indicating a final answer.
+    """Check if a step contains a final answer in \\boxed{}.
 
     Returns:
-        (is_terminal, final_answer) — final_answer is None if not terminal.
+        (is_terminal, extracted_answer)
     """
-    matches = list(re.finditer(r"\\boxed\{", completion))
-    if not matches:
-        return False, None
-
-    last_match = matches[-1]
-    start = last_match.end()
-    depth = 1
-    i = start
-    while i < len(completion) and depth > 0:
-        if completion[i] == "{":
-            depth += 1
-        elif completion[i] == "}":
-            depth -= 1
-        i += 1
-
-    if depth == 0:
-        answer = completion[start : i - 1].strip()
-        return True, answer
-
-    return False, None
+    answer = extract_boxed_answer(completion)
+    return answer is not None, answer
 
 
 async def expand_node(

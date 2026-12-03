@@ -3,11 +3,10 @@
 import argparse
 import logging
 
-from datasets import load_dataset, load_from_disk
 from rich.logging import RichHandler
 
-from mcts_llm.data.mcts_dataset import load_mcts_traces
-from mcts_llm.training.data_loader import prepare_sft_dataset
+from mcts_llm.data.traces import load_mcts_traces
+from mcts_llm.training.data_loader import load_problems, prepare_sft_dataset
 from mcts_llm.training.sft_runner import run_sft_training
 
 logging.basicConfig(
@@ -43,11 +42,7 @@ def main():
 
     args = parser.parse_args()
 
-    # Load data (supports both Arrow directories and JSONL files)
-    if args.dataset.endswith(".jsonl") or args.dataset.endswith(".json"):
-        problems = load_dataset("json", data_files=args.dataset, split="train")
-    else:
-        problems = load_from_disk(args.dataset)
+    problems = load_problems(args.dataset)
     mcts_traces = load_mcts_traces(args.mcts_traces)
     train_dataset = prepare_sft_dataset(problems, mcts_traces)
 

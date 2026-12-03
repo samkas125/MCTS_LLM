@@ -6,12 +6,12 @@ import json
 import logging
 
 import yaml
-from datasets import load_dataset, load_from_disk
 from rich.logging import RichHandler
 
-from mcts_llm.data.mcts_dataset import save_mcts_traces
+from mcts_llm.data.traces import save_mcts_traces
 from mcts_llm.inference.vllm_client import VLLMClient
 from mcts_llm.mcts.tree import MCTSConfig, MCTSTree
+from mcts_llm.training.data_loader import load_problems
 
 logging.basicConfig(
     level=logging.INFO,
@@ -40,11 +40,7 @@ async def run_mcts(args):
         min_terminal_depth=cfg["mcts"]["min_terminal_depth"],
     )
 
-    # Load dataset (supports both Arrow directories and JSONL files)
-    if args.dataset.endswith(".jsonl") or args.dataset.endswith(".json"):
-        problems = load_dataset("json", data_files=args.dataset, split="train")
-    else:
-        problems = load_from_disk(args.dataset)
+    problems = load_problems(args.dataset)
     if args.max_problems:
         problems = problems.select(range(min(args.max_problems, len(problems))))
 

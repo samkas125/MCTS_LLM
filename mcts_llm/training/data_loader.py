@@ -73,15 +73,14 @@ def prepare_sft_dataset(
     return Dataset.from_list(records)
 
 
-def _load_any(path: str) -> Dataset:
-    """Load a dataset from Arrow directory or JSONL file."""
-    p = Path(path)
-    jsonl = Path(str(path) + ".jsonl")
-    if jsonl.exists():
-        return load_dataset("json", data_files=str(jsonl), split="train")
-    if p.exists():
-        return load_from_disk(str(p))
-    raise FileNotFoundError(f"Dataset not found at {path} or {jsonl}")
+def load_problems(path: str) -> Dataset:
+    """Load problems from a JSONL file or an Arrow directory. The .jsonl suffix is optional."""
+    for candidate in (Path(path), Path(f"{path}.jsonl")):
+        if candidate.is_file():
+            return load_dataset("json", data_files=str(candidate), split="train")
+    if Path(path).is_dir():
+        return load_from_disk(path)
+    raise FileNotFoundError(f"Dataset not found at {path} or {path}.jsonl")
 
 
 def load_processed_datasets(processed_dir: str) -> dict[str, Dataset]:
@@ -90,11 +89,11 @@ def load_processed_datasets(processed_dir: str) -> dict[str, Dataset]:
     Returns dict with keys: train_combined, gsm8k_test, math500_test (optional)
     """
     result = {
-        "train_combined": _load_any(f"{processed_dir}/train_combined"),
-        "gsm8k_test": _load_any(f"{processed_dir}/gsm8k_test"),
+        "train_combined": load_problems(f"{processed_dir}/train_combined"),
+        "gsm8k_test": load_problems(f"{processed_dir}/gsm8k_test"),
     }
     try:
-        result["math500_test"] = _load_any(f"{processed_dir}/math500_test")
+        result["math500_test"] = load_problems(f"{processed_dir}/math500_test")
     except FileNotFoundError:
         result["math500_test"] = None
     return result

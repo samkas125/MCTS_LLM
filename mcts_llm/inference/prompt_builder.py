@@ -4,11 +4,6 @@ SYSTEM_PROMPT_COT = (
     "Please reason step by step, and put your final answer within \\boxed{}."
 )
 
-SYSTEM_PROMPT_TIR = (
-    "Please integrate natural language reasoning with programs to solve the problem above, "
-    "and put your final answer within \\boxed{}."
-)
-
 # Used for MCTS expansion — model must declare its action type before generating
 SYSTEM_PROMPT_MCTS = (
     "You are a math reasoning assistant. You solve problems one action at a time.\n"

@@ -4,10 +4,10 @@ import argparse
 import json
 import logging
 
-from datasets import load_dataset, load_from_disk
 from rich.logging import RichHandler
 
 from mcts_llm.evaluation.evaluator import evaluate_model, save_eval_results
+from mcts_llm.training.data_loader import load_problems
 
 logging.basicConfig(
     level=logging.INFO,
@@ -41,13 +41,8 @@ def main():
 
     args = parser.parse_args()
 
-    def _load(path):
-        if path.endswith(".jsonl") or path.endswith(".json"):
-            return load_dataset("json", data_files=path, split="train")
-        return load_from_disk(path)
-
-    gsm8k_test = _load(args.gsm8k_test)
-    math500_test = _load(args.math500_test) if args.math500_test else None
+    gsm8k_test = load_problems(args.gsm8k_test)
+    math500_test = load_problems(args.math500_test) if args.math500_test else None
 
     results = evaluate_model(
         model_path=args.model,

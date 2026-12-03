@@ -60,7 +60,7 @@ class AblationRunner:
         # Load MCTS traces (needed for MCTS-based ablations)
         mcts_traces = None
         if self.mcts_traces_path:
-            from mcts_llm.data.mcts_dataset import load_mcts_traces
+            from mcts_llm.data.traces import load_mcts_traces
 
             mcts_traces = load_mcts_traces(self.mcts_traces_path)
 
