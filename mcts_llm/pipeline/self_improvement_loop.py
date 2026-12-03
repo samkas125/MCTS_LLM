@@ -57,9 +57,7 @@ def _stop_vllm_server() -> None:
             _vllm_proc.kill()
         _vllm_proc = None
     # Also kill any stray vLLM processes
-    subprocess.run(
-        ["pkill", "-f", "vllm.entrypoints"], check=False, capture_output=True
-    )
+    subprocess.run(["pkill", "-f", "vllm.entrypoints"], check=False, capture_output=True)
     time.sleep(2)
 
 
@@ -79,8 +77,12 @@ def _start_vllm_server(model_path: str, timeout: int = 600) -> None:
     _vllm_proc = subprocess.Popen(shlex.split(cmd))
     deadline = time.time() + timeout
     start = time.time()
-    with Progress(SpinnerColumn(), TextColumn("[progress.description]{task.description}"), console=console) as progress:
-        task = progress.add_task("Waiting for vLLM server (loading weights + CUDA graph capture)...", total=None)
+    with Progress(
+        SpinnerColumn(), TextColumn("[progress.description]{task.description}"), console=console
+    ) as progress:
+        task = progress.add_task(
+            "Waiting for vLLM server (loading weights + CUDA graph capture)...", total=None
+        )
         while time.time() < deadline:
             try:
                 r = httpx.get(VLLM_URL, timeout=5)
@@ -93,7 +95,10 @@ def _start_vllm_server(model_path: str, timeout: int = 600) -> None:
             except Exception:
                 pass
             elapsed = int(time.time() - start)
-            progress.update(task, description=f"Waiting for vLLM server ({elapsed}s elapsed — loading weights + CUDA graphs)...")
+            progress.update(
+                task,
+                description=f"Waiting for vLLM server ({elapsed}s elapsed — loading weights + CUDA graphs)...",
+            )
             time.sleep(5)
     raise RuntimeError("vLLM server failed to start within timeout")
 
@@ -150,7 +155,9 @@ class SelfImprovementLoop:
                 train_problems = full_train.shuffle(seed=round_num * 42).select(
                     range(self.problems_per_round)
                 )
-                console.print(f"Using {len(train_problems)} problems this round (subset of {len(full_train)})")
+                console.print(
+                    f"Using {len(train_problems)} problems this round (subset of {len(full_train)})"
+                )
             else:
                 train_problems = full_train
 
@@ -168,7 +175,9 @@ class SelfImprovementLoop:
                     # Phase 1: Evaluate current model (reuses running server)
                     console.print("[yellow]Phase 1: Pre-training evaluation[/yellow]")
                     pre_results = await async_evaluate_model(
-                        self.current_model, gsm8k_test, math500_test,
+                        self.current_model,
+                        gsm8k_test,
+                        math500_test,
                         vllm_base_url=self.vllm_base_url,
                     )
 
@@ -180,16 +189,16 @@ class SelfImprovementLoop:
 
             # Phase 3: GRPO training (needs GPU free — vLLM must be stopped)
             console.print("[yellow]Phase 3: GRPO training[/yellow]")
-            new_model_path = self._run_grpo_phase(
-                train_problems, mcts_traces, round_num
-            )
+            new_model_path = self._run_grpo_phase(train_problems, mcts_traces, round_num)
 
             # Phase 4: Evaluate trained model (start server with new model)
             console.print("[yellow]Phase 4: Post-training evaluation[/yellow]")
             _start_vllm_server(new_model_path)
             try:
                 post_results = await async_evaluate_model(
-                    new_model_path, gsm8k_test, math500_test,
+                    new_model_path,
+                    gsm8k_test,
+                    math500_test,
                     vllm_base_url=self.vllm_base_url,
                 )
             finally:
@@ -252,9 +261,7 @@ class SelfImprovementLoop:
             TextColumn("[progress.description]{task.description}"),
             console=console,
         ) as progress:
-            task = progress.add_task(
-                f"MCTS round {round_num}: 0/{total}", total=total
-            )
+            task = progress.add_task(f"MCTS round {round_num}: 0/{total}", total=total)
 
             for idx in range(total):
                 problem = problems[idx]
@@ -272,10 +279,7 @@ class SelfImprovementLoop:
                 progress.update(
                     task,
                     advance=1,
-                    description=(
-                        f"MCTS round {round_num}: {idx + 1}/{total} "
-                        f"(solved: {solved})"
-                    ),
+                    description=(f"MCTS round {round_num}: {idx + 1}/{total} (solved: {solved})"),
                 )
 
         # Save traces
@@ -283,8 +287,7 @@ class SelfImprovementLoop:
         save_mcts_traces(all_trajectories, traces_dir)
 
         logger.info(
-            f"MCTS round {round_num}: {solved}/{total} problems solved "
-            f"({solved / total:.1%})"
+            f"MCTS round {round_num}: {solved}/{total} problems solved ({solved / total:.1%})"
         )
 
         return all_trajectories

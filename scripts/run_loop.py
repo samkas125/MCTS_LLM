@@ -30,11 +30,13 @@ def main():
     parser.add_argument("--vllm-url", default="http://localhost:8000/v1")
     parser.add_argument("--mcts-rollouts", type=int, default=8)
     parser.add_argument("--mcts-candidates", type=int, default=4)
-    parser.add_argument("--problems-per-round", type=int, default=100,
-                        help="Problems to run MCTS on per round")
+    parser.add_argument(
+        "--problems-per-round", type=int, default=100, help="Problems to run MCTS on per round"
+    )
     parser.add_argument("--round", type=int, default=None, help="Run only this round")
-    parser.add_argument("--skip-mcts", action="store_true",
-                        help="Skip MCTS and load existing traces from disk")
+    parser.add_argument(
+        "--skip-mcts", action="store_true", help="Skip MCTS and load existing traces from disk"
+    )
 
     args = parser.parse_args()
 

@@ -2,7 +2,6 @@
 
 import argparse
 import asyncio
-import json
 import logging
 
 import yaml
@@ -83,17 +82,13 @@ async def run_mcts(args):
     # Final save
     save_mcts_traces(all_trajectories, args.output_dir)
 
-    logger.info(
-        f"MCTS complete: {solved}/{len(problems)} solved ({solved / len(problems):.1%})"
-    )
+    logger.info(f"MCTS complete: {solved}/{len(problems)} solved ({solved / len(problems):.1%})")
     logger.info(f"Traces saved to {args.output_dir}")
 
 
 def main():
     parser = argparse.ArgumentParser(description="Run MCTS data generation")
-    parser.add_argument(
-        "--config", default="configs/mcts_config.yaml", help="MCTS config path"
-    )
+    parser.add_argument("--config", default="configs/mcts_config.yaml", help="MCTS config path")
     parser.add_argument(
         "--dataset",
         default="data/processed/train_combined.jsonl",

@@ -78,9 +78,7 @@ def extract_top_trajectories(
             q_values=[n.q_value for n in steps],
             visit_counts=[n.visit_count for n in steps],
             avg_q_value=sum(n.q_value for n in steps) / len(steps),
-            trajectory_text="\n".join(
-                n.step_text for n in steps if n.step_text
-            ),
+            trajectory_text="\n".join(n.step_text for n in steps if n.step_text),
         )
         trajectories.append(traj)
 

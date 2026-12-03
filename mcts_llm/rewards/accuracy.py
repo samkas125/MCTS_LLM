@@ -69,7 +69,7 @@ def accuracy_reward_func(completions, solution, **kwargs) -> list[float]:
         list[float]: 1.0 for correct, 0.0 for incorrect
     """
     rewards = []
-    for completion, gt in zip(completions, solution):
+    for completion, gt in zip(completions, solution, strict=True):
         # Handle both conversational and string formats
         if isinstance(completion, list):
             content = completion[-1]["content"]

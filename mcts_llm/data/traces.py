@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+
 def save_mcts_traces(
     traces: dict[str, list],
     output_dir: str | Path,

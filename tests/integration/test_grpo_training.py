@@ -14,6 +14,7 @@ from mcts_llm.training.data_loader import prepare_grpo_dataset
 def _has_gpu() -> bool:
     try:
         import torch
+
         return torch.cuda.is_available()
     except ImportError:
         return False
@@ -84,9 +85,6 @@ def test_grpo_training_smoke():
     """Smoke test: verify GRPO training can initialize (requires GPU)."""
     # This test only checks initialization, not actual training
     # Full training would take too long for a test
-    problems = _make_mock_dataset()
-    dataset = prepare_grpo_dataset(problems)
-
     from mcts_llm.training.grpo_runner import load_grpo_config
 
     cfg = load_grpo_config()

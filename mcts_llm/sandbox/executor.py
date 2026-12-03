@@ -111,9 +111,7 @@ def execute_code_safely(
     full_code = resource_header + code
 
     try:
-        with tempfile.NamedTemporaryFile(
-            mode="w", suffix=".py", delete=False
-        ) as tmp:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".py", delete=False) as tmp:
             tmp.write(full_code)
             tmp_path = tmp.name
 

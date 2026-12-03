@@ -13,7 +13,12 @@ def test_gsm8k_rows():
 
 def test_math500_rows():
     raw = Dataset.from_dict(
-        {"problem": ["P"], "solution": ["\\boxed{\\frac{1}{2}}"], "answer": ["\\frac{1}{2}"], "level": [3]}
+        {
+            "problem": ["P"],
+            "solution": ["\\boxed{\\frac{1}{2}}"],
+            "answer": ["\\frac{1}{2}"],
+            "level": [3],
+        }
     )
     row = preprocess_math500(raw)[0]
     assert (row["solution"], row["level"]) == ("\\frac{1}{2}", 3)

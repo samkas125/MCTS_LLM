@@ -6,7 +6,6 @@ from mcts_llm.rewards.answer_extraction import (
     extract_gsm8k_answer,
 )
 
-
 # --- extract_boxed_answer ---
 
 

@@ -34,9 +34,7 @@ def main():
         required=True,
         help="Path to MCTS traces dir (required for SFT)",
     )
-    parser.add_argument(
-        "--config", default="configs/sft_config.yaml", help="SFT config path"
-    )
+    parser.add_argument("--config", default="configs/sft_config.yaml", help="SFT config path")
     parser.add_argument("--output-dir", default="outputs/checkpoints")
     parser.add_argument("--round", type=int, default=0)
 

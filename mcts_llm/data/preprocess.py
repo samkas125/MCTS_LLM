@@ -81,6 +81,7 @@ def preprocess_all(raw_dir: str | Path, processed_dir: str | Path) -> dict:
         ds.to_json(str(processed_dir / f"{name}.jsonl"))
 
     from rich.console import Console
+
     console = Console()
     console.print("[bold green]Preprocessing complete![/bold green]")
     for name, ds in result.items():

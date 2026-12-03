@@ -1,7 +1,6 @@
 """Entry point: Evaluate a model checkpoint on GSM8K and MATH-500."""
 
 import argparse
-import json
 import logging
 
 from rich.logging import RichHandler

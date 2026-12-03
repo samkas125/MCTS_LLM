@@ -8,7 +8,6 @@ A2 is hard-gated behind min_terminal_depth — rejected in code, not just via pr
 from __future__ import annotations
 
 import re
-from typing import Optional
 
 from mcts_llm.inference.prompt_builder import build_action_expansion_prompt
 from mcts_llm.inference.vllm_client import VLLMClient
@@ -31,7 +30,7 @@ def parse_action_and_step(completion: str) -> tuple[str, str]:
     match = re.match(r"ACTION:\s*(A[123])\b", completion.strip(), re.IGNORECASE)
     if match:
         action = match.group(1).upper()
-        step_text = completion[match.end():].strip()
+        step_text = completion[match.end() :].strip()
         return action, step_text
     # Model didn't declare an action — treat as A1 (single step, never terminal)
     return "A1", completion.strip()
@@ -49,7 +48,7 @@ def parse_step_and_code(completion: str) -> tuple[str, str]:
     return step_text, code_text
 
 
-def check_terminal(completion: str) -> tuple[bool, Optional[str]]:
+def check_terminal(completion: str) -> tuple[bool, str | None]:
     """Check if a step contains a final answer in \\boxed{}.
 
     Returns:
@@ -122,9 +121,7 @@ async def expand_node(
         # Execute code in sandbox if present
         code_output = ""
         if code_text:
-            success, code_output = execute_code_safely(
-                code_text, timeout_seconds=sandbox_timeout
-            )
+            success, code_output = execute_code_safely(code_text, timeout_seconds=sandbox_timeout)
             if not success:
                 continue
 

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass, field
-from typing import Optional
 
 
 @dataclass
@@ -25,7 +24,7 @@ class MCTSNode:
     code_output: str = ""  # Output from executing the code
 
     # Tree structure
-    parent: Optional[MCTSNode] = field(default=None, repr=False)
+    parent: MCTSNode | None = field(default=None, repr=False)
     children: list[MCTSNode] = field(default_factory=list, repr=False)
     depth: int = 0
 
@@ -35,8 +34,8 @@ class MCTSNode:
 
     # Terminal state
     is_terminal: bool = False
-    final_answer: Optional[str] = None  # Extracted answer if terminal
-    reward: Optional[float] = None  # +1 correct, -1 incorrect, None if not scored
+    final_answer: str | None = None  # Extracted answer if terminal
+    reward: float | None = None  # +1 correct, -1 incorrect, None if not scored
 
     @property
     def q_value(self) -> float:

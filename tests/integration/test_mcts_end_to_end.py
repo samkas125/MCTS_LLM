@@ -1,10 +1,5 @@
 """Integration test for MCTS tree with a mock LLM client."""
 
-import asyncio
-from unittest.mock import AsyncMock
-
-import pytest
-
 from mcts_llm.mcts.backpropagation import backpropagate
 from mcts_llm.mcts.extract import extract_top_trajectories, get_tree_stats
 from mcts_llm.mcts.node import MCTSNode
@@ -76,9 +71,7 @@ def test_multiple_correct_paths():
     # Path 1: direct
     s1 = MCTSNode(step_text="2+3=5")
     root.add_child(s1)
-    t1 = MCTSNode(
-        step_text="\\boxed{5}", is_terminal=True, final_answer="5", reward=1.0
-    )
+    t1 = MCTSNode(step_text="\\boxed{5}", is_terminal=True, final_answer="5", reward=1.0)
     s1.add_child(t1)
 
     # Path 2: longer but also correct
@@ -86,9 +79,7 @@ def test_multiple_correct_paths():
     root.add_child(s2)
     s2a = MCTSNode(step_text="2+3 = 2+2+1 = 5")
     s2.add_child(s2a)
-    t2 = MCTSNode(
-        step_text="\\boxed{5}", is_terminal=True, final_answer="5", reward=1.0
-    )
+    t2 = MCTSNode(step_text="\\boxed{5}", is_terminal=True, final_answer="5", reward=1.0)
     s2a.add_child(t2)
 
     # Backpropagate with different visit patterns

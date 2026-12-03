@@ -28,8 +28,7 @@ def print_tree(node: MCTSNode, indent: int = 0, max_text: int = 80) -> None:
             kind = "NODE"
         prefix = "  " * indent
         print(
-            f"{prefix}├─ depth={node.depth}  N={node.visit_count}  "
-            f"Q={node.q_value:+.3f}  [{kind}]"
+            f"{prefix}├─ depth={node.depth}  N={node.visit_count}  Q={node.q_value:+.3f}  [{kind}]"
         )
         text = node.step_text.replace("\n", " ")[:max_text]
         print(f"{prefix}│  {text!r}")
@@ -54,14 +53,14 @@ def print_stats(root: MCTSNode) -> None:
 
     walk(root)
     correct = sum(1 for t in terminals if t.reward == 1.0)
-    print(f"\n--- Stats ---")
+    print("\n--- Stats ---")
     print(f"Total nodes : {len(depths)}")
     print(f"Max depth   : {max(depths)}")
     print(f"Leaf nodes  : {len(leaves)}")
     print(f"Terminals   : {len(terminals)}  ({correct} correct)")
     branching = [len(n.children) for n in [root] + leaves if n.children]
     if branching:
-        print(f"Avg branching factor: {sum(branching)/len(branching):.2f}")
+        print(f"Avg branching factor: {sum(branching) / len(branching):.2f}")
 
 
 async def main():
@@ -94,7 +93,9 @@ async def main():
 
     print(f"\n--- Top {len(trajectories)} trajectories ---")
     for i, traj in enumerate(trajectories):
-        print(f"\n[{i}] steps={len(traj.steps)}  Q={traj.avg_q_value:.3f}  correct={traj.is_correct}")
+        print(
+            f"\n[{i}] steps={len(traj.steps)}  Q={traj.avg_q_value:.3f}  correct={traj.is_correct}"
+        )
 
 
 if __name__ == "__main__":

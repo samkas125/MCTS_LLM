@@ -54,8 +54,6 @@ def format_results_table(results_log: list[dict]) -> str:
         gsm_post = entry.get("post_eval", {}).get("gsm8k", {}).get("accuracy", 0)
         math_pre = entry.get("pre_eval", {}).get("math500", {}).get("accuracy", 0)
         math_post = entry.get("post_eval", {}).get("math500", {}).get("accuracy", 0)
-        lines.append(
-            f"| {r} | {gsm_pre:.4f} | {gsm_post:.4f} | {math_pre:.4f} | {math_post:.4f} |"
-        )
+        lines.append(f"| {r} | {gsm_pre:.4f} | {gsm_post:.4f} | {math_pre:.4f} | {math_post:.4f} |")
 
     return "\n".join(lines)

@@ -7,7 +7,7 @@ to perform Monte Carlo Tree Search over reasoning steps.
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from mcts_llm.inference.vllm_client import VLLMClient
 from mcts_llm.mcts.backpropagation import backpropagate
@@ -104,9 +104,7 @@ class MCTSTree:
             for child in children:
                 if child.is_terminal:
                     # Evaluate terminal directly
-                    is_correct = check_answer_equivalence(
-                        child.final_answer, self.ground_truth
-                    )
+                    is_correct = check_answer_equivalence(child.final_answer, self.ground_truth)
                     reward = 1.0 if is_correct else -1.0
                     child.reward = reward
                 else:
@@ -126,9 +124,7 @@ class MCTSTree:
                 backpropagate(child, reward)
 
         # Extract best trajectories
-        trajectories = extract_top_trajectories(
-            self.root, top_k=cfg.top_k_trajectories
-        )
+        trajectories = extract_top_trajectories(self.root, top_k=cfg.top_k_trajectories)
 
         stats = get_tree_stats(self.root)
         logger.info(

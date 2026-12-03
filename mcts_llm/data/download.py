@@ -40,6 +40,7 @@ def download_all_datasets(output_dir: str | Path) -> dict:
     output_dir = Path(output_dir)
 
     from rich.console import Console
+
     console = Console()
 
     console.print("[bold]Downloading GSM8K...[/bold]")

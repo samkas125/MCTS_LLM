@@ -1,8 +1,6 @@
 """Prompt formatting for Qwen2.5-Math models."""
 
-SYSTEM_PROMPT_COT = (
-    "Please reason step by step, and put your final answer within \\boxed{}."
-)
+SYSTEM_PROMPT_COT = "Please reason step by step, and put your final answer within \\boxed{}."
 
 # Used for MCTS expansion — model must declare its action type before generating
 SYSTEM_PROMPT_MCTS = (

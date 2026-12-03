@@ -63,7 +63,7 @@ class QValueRewardFunction:
             list[float]: Q-value reward for each completion
         """
         rewards = []
-        for i, completion in enumerate(completions):
+        for i in range(len(completions)):
             pid = problem_id[i] if problem_id else None
 
             if pid and pid in self.mcts_data:
@@ -109,9 +109,7 @@ def build_qvalue_reward_from_traces(
                 "visit_counts": best.get("visit_counts", [1])
                 if isinstance(best, dict)
                 else best.visit_counts,
-                "q_values": best.get("q_values", [])
-                if isinstance(best, dict)
-                else best.q_values,
+                "q_values": best.get("q_values", []) if isinstance(best, dict) else best.q_values,
             }
 
     return QValueRewardFunction(

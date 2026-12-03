@@ -14,10 +14,7 @@ import json
 import logging
 from pathlib import Path
 
-from datasets import Dataset
-
 from mcts_llm.evaluation.evaluator import evaluate_model
-from mcts_llm.evaluation.metrics import format_results_table
 from mcts_llm.rewards.accuracy import accuracy_reward_func
 from mcts_llm.rewards.format_reward import format_reward_func
 from mcts_llm.rewards.qvalue_reward import build_qvalue_reward_from_traces
@@ -68,9 +65,7 @@ class AblationRunner:
 
         # Ablation 1: Base model (zero-shot)
         logger.info("=== Ablation: Base Model ===")
-        results["base_model"] = evaluate_model(
-            self.base_model, gsm8k_test, math500_test
-        )
+        results["base_model"] = evaluate_model(self.base_model, gsm8k_test, math500_test)
 
         # Ablation 2: GRPO-only (no MCTS data)
         logger.info("=== Ablation: GRPO-only ===")
@@ -83,9 +78,7 @@ class AblationRunner:
             output_dir=str(self.output_dir / "ablations"),
             round_num=0,
         )
-        results["grpo_only"] = evaluate_model(
-            grpo_only_path, gsm8k_test, math500_test
-        )
+        results["grpo_only"] = evaluate_model(grpo_only_path, gsm8k_test, math500_test)
 
         if mcts_traces:
             # Ablation 3: MCTS+SFT
@@ -97,9 +90,7 @@ class AblationRunner:
                 output_dir=str(self.output_dir / "ablations"),
                 round_num=0,
             )
-            results["mcts_sft"] = evaluate_model(
-                sft_path, gsm8k_test, math500_test
-            )
+            results["mcts_sft"] = evaluate_model(sft_path, gsm8k_test, math500_test)
 
             # Ablation 4: MCTS+GRPO with Q-value reward (main system)
             logger.info("=== Ablation: MCTS+GRPO (full) ===")
@@ -116,9 +107,7 @@ class AblationRunner:
                 output_dir=str(self.output_dir / "ablations"),
                 round_num=1,
             )
-            results["mcts_grpo_full"] = evaluate_model(
-                full_path, gsm8k_test, math500_test
-            )
+            results["mcts_grpo_full"] = evaluate_model(full_path, gsm8k_test, math500_test)
 
         # Save results
         self._save_results(results)

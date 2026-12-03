@@ -38,7 +38,9 @@ def test_expansion_prompt_empty_trajectory():
 
 def test_final_answer_action_is_gated():
     early = build_action_expansion_prompt("problem", "", 1)[1]["content"]
-    late = build_action_expansion_prompt("problem", "step1", 4, allow_final_answer=True)[1]["content"]
+    late = build_action_expansion_prompt("problem", "step1", 4, allow_final_answer=True)[1][
+        "content"
+    ]
     assert "Available actions: A1, A3\n" in early
     assert "Available actions: A1, A2, A3" in late
 

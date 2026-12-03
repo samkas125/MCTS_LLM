@@ -35,13 +35,15 @@ def main():
         default=None,
         help="Path to MCTS traces dir (enables Q-value reward)",
     )
-    parser.add_argument(
-        "--config", default="configs/grpo_config.yaml", help="GRPO config path"
-    )
+    parser.add_argument("--config", default="configs/grpo_config.yaml", help="GRPO config path")
     parser.add_argument("--output-dir", default="outputs/checkpoints")
     parser.add_argument("--round", type=int, default=0)
-    parser.add_argument("--max-problems", type=int, default=500,
-                        help="Max training problems per round (default: 500 for ~30min GRPO)")
+    parser.add_argument(
+        "--max-problems",
+        type=int,
+        default=500,
+        help="Max training problems per round (default: 500 for ~30min GRPO)",
+    )
 
     args = parser.parse_args()
 
