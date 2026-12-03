@@ -20,16 +20,14 @@ logging.getLogger("httpx").setLevel(logging.WARNING)
 logging.getLogger("httpcore").setLevel(logging.WARNING)
 
 
-def _resolve_vllm_model_path(model_path: str) -> str:
-    """Return a path vLLM can load — resolves LoRA adapters to their base model."""
-    adapter_cfg = Path(model_path) / "adapter_config.json"
-    if adapter_cfg.exists():
-        with open(adapter_cfg) as f:
-            base = json.load(f)["base_model_name_or_path"]
-        logger.warning(
-            f"{model_path} is a LoRA adapter — evaluating base model {base} instead"
-        )
-        return base
+def require_full_model(model_path: str) -> str:
+    """Return model_path, or raise if it is a bare LoRA adapter.
+
+    vLLM would otherwise have to fall back to the base model, which would report
+    the base model's accuracy as if it were the fine-tuned model's.
+    """
+    if (Path(model_path) / "adapter_config.json").exists():
+        raise ValueError(f"{model_path} is a LoRA adapter. Merge it into its base model first.")
     return model_path
 
 
@@ -58,7 +56,7 @@ def evaluate_model(
 
     from vllm import LLM, SamplingParams
 
-    vllm_path = _resolve_vllm_model_path(model_path)
+    vllm_path = require_full_model(model_path)
     logger.info(f"Loading model for evaluation: {vllm_path}")
     llm = LLM(
         model=vllm_path,
@@ -112,7 +110,7 @@ async def _evaluate_via_api(
     import asyncio
     from openai import AsyncOpenAI
 
-    vllm_model = _resolve_vllm_model_path(model_path)
+    vllm_model = require_full_model(model_path)
     client = AsyncOpenAI(base_url=base_url, api_key="dummy")
     logger.info(f"Evaluating via API server ({base_url}) model={vllm_model}")
 

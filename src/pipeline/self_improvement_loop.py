@@ -25,7 +25,11 @@ from rich.console import Console
 from rich.progress import Progress, SpinnerColumn, TextColumn
 
 from src.data.mcts_dataset import load_mcts_traces, save_mcts_traces
-from src.evaluation.evaluator import async_evaluate_model, evaluate_model, save_eval_results
+from src.evaluation.evaluator import (
+    async_evaluate_model,
+    require_full_model,
+    save_eval_results,
+)
 from src.evaluation.metrics import compute_improvement, format_results_table
 from src.inference.vllm_client import VLLMClient
 from src.mcts.tree import MCTSConfig, MCTSTree
@@ -59,20 +63,9 @@ def _stop_vllm_server() -> None:
     time.sleep(2)
 
 
-def _resolve_model_path(model_path: str) -> str:
-    """Resolve LoRA adapter checkpoint to its base model for vLLM."""
-    adapter_cfg = Path(model_path) / "adapter_config.json"
-    if adapter_cfg.exists():
-        with open(adapter_cfg) as f:
-            base = json.load(f)["base_model_name_or_path"]
-        console.print(f"[dim]Adapter detected — using base model {base} for vLLM[/dim]")
-        return base
-    return model_path
-
-
 def _start_vllm_server(model_path: str, timeout: int = 600) -> None:
     global _vllm_proc
-    model_path = _resolve_model_path(model_path)
+    model_path = require_full_model(model_path)
     # Kill any orphaned vLLM process from a previous crashed run
     _stop_vllm_server()
     console.print(f"[yellow]Starting vLLM server with {model_path}...[/yellow]")
@@ -247,7 +240,7 @@ class SelfImprovementLoop:
         """
         vllm_client = VLLMClient(
             base_url=self.vllm_base_url,
-            model=_resolve_model_path(self.current_model),
+            model=require_full_model(self.current_model),
         )
 
         all_trajectories = {}

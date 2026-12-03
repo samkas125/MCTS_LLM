@@ -84,7 +84,7 @@ def run_sft_training(
     model = AutoModelForCausalLM.from_pretrained(
         model_name_or_path,
         quantization_config=bnb_config,
-        torch_dtype=torch.bfloat16,
+        dtype=torch.bfloat16,
         device_map="auto",
     )
 
@@ -97,13 +97,14 @@ def run_sft_training(
         args=training_args,
         train_dataset=train_dataset,
         peft_config=peft_config,
-        tokenizer=tokenizer,
+        processing_class=tokenizer,
     )
 
     trainer.train()
 
     final_path = str(Path(run_output_dir) / "final")
-    trainer.save_model(final_path)
+    # Merge LoRA into the base weights so vLLM evaluates the trained model
+    trainer.model.merge_and_unload().save_pretrained(final_path)
     tokenizer.save_pretrained(final_path)
 
     logger.info(f"SFT round {round_num} complete. Model saved to {final_path}")

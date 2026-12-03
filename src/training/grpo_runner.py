@@ -4,43 +4,16 @@ from __future__ import annotations
 
 import json
 import logging
-import shutil
 from pathlib import Path
 
 import torch
 import yaml
 from datasets import Dataset
 from peft import LoraConfig, PeftModel
-from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig, TrainerCallback
+from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 from trl import GRPOConfig, GRPOTrainer
 
 logger = logging.getLogger(__name__)
-
-
-class BestModelCallback(TrainerCallback):
-    """Saves model to a fixed 'best' path whenever mean reward improves."""
-
-    def __init__(self, best_model_path: str):
-        self.best_model_path = best_model_path
-        self.best_reward = float("-inf")
-
-    def on_log(self, args, state, control, logs=None, **kwargs):
-        if logs is None:
-            return
-        reward = logs.get("rewards/mean") or logs.get("reward")
-        if reward is not None and reward > self.best_reward:
-            self.best_reward = reward
-            trainer = kwargs.get("model")  # not available here — saved in on_save
-            logger.info(f"New best reward: {reward:.4f} — will save at next checkpoint")
-
-    def on_save(self, args, state, control, **kwargs):
-        # Copy the latest checkpoint to best_model_path
-        latest = Path(args.output_dir) / f"checkpoint-{state.global_step}"
-        if latest.exists():
-            if Path(self.best_model_path).exists():
-                shutil.rmtree(self.best_model_path)
-            shutil.copytree(str(latest), self.best_model_path)
-            logger.info(f"Best model updated at step {state.global_step} → {self.best_model_path}")
 
 
 def load_grpo_config(config_path: str = "configs/grpo_config.yaml") -> dict:
@@ -165,10 +138,6 @@ def run_grpo_training(
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
 
-    # Best model callback — saves to fixed path when reward improves
-    best_model_path = str(Path(output_dir) / "best_model")
-    best_callback = BestModelCallback(best_model_path)
-
     # Create trainer — skip peft_config if model already has LoRA loaded
     trainer = GRPOTrainer(
         model=model,
@@ -178,7 +147,6 @@ def run_grpo_training(
         eval_dataset=eval_dataset,
         peft_config=None if is_adapter else peft_config,
         processing_class=tokenizer,
-        callbacks=[best_callback],
     )
 
     # Train
