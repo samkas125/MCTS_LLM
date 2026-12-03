@@ -50,9 +50,12 @@ def evaluate_model(
     """
     if vllm_base_url:
         import asyncio
-        return asyncio.run(_evaluate_via_api(
-            model_path, gsm8k_test, math500_test, temperature, max_tokens, vllm_base_url
-        ))
+
+        return asyncio.run(
+            _evaluate_via_api(
+                model_path, gsm8k_test, math500_test, temperature, max_tokens, vllm_base_url
+            )
+        )
 
     from vllm import LLM, SamplingParams
 
@@ -108,20 +111,14 @@ async def _evaluate_via_api(
 ) -> dict:
     """Evaluate using an already-running vLLM OpenAI-compatible server."""
     import asyncio
-    from openai import AsyncOpenAI
+
+    from openai import AsyncOpenAI, BadRequestError
 
     vllm_model = require_full_model(model_path)
     client = AsyncOpenAI(base_url=base_url, api_key="dummy")
     logger.info(f"Evaluating via API server ({base_url}) model={vllm_model}")
 
     async def generate_batch(dataset: Dataset) -> list[str]:
-        tokenizer = None
-        try:
-            from transformers import AutoTokenizer
-            tokenizer = AutoTokenizer.from_pretrained(vllm_model)
-        except Exception:
-            pass
-
         async def single(example):
             messages = [
                 {"role": "system", "content": SYSTEM_PROMPT_COT},
@@ -135,7 +132,7 @@ async def _evaluate_via_api(
                     max_tokens=max_tokens,
                 )
                 return resp.choices[0].message.content or ""
-            except Exception:
+            except BadRequestError:  # prompt too long for the context window
                 return ""
 
         return await asyncio.gather(*[single(dataset[i]) for i in range(len(dataset))])
@@ -170,7 +167,6 @@ def _evaluate_dataset(
 
     Returns dict with accuracy, correct count, total, and per-level breakdown.
     """
-    from vllm import LLM, SamplingParams
 
     # Build prompts
     tokenizer = llm.get_tokenizer()
@@ -180,9 +176,7 @@ def _evaluate_dataset(
             {"role": "system", "content": SYSTEM_PROMPT_COT},
             {"role": "user", "content": example["problem"]},
         ]
-        text = tokenizer.apply_chat_template(
-            messages, tokenize=False, add_generation_prompt=True
-        )
+        text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
         prompts.append(text)
 
     # Generate
@@ -200,9 +194,7 @@ def _evaluate_dataset(
         predicted = extract_answer(generated, source=source)
         gt = dataset[i]["solution"]
 
-        is_correct = predicted is not None and check_answer_equivalence(
-            predicted, gt
-        )
+        is_correct = predicted is not None and check_answer_equivalence(predicted, gt)
 
         if is_correct:
             correct += 1
