@@ -1,6 +1,6 @@
 #!/bin/bash
 # Run training on AWS Spot Instance with automatic S3 checkpointing
-# Usage: bash aws/spot_training.sh [round_num]
+# Usage: bash setup/spot_training.sh [round_num]
 #
 # This script handles:
 # 1. Downloading latest data/checkpoints from S3
@@ -33,7 +33,7 @@ aws s3 sync "${S3_PREFIX}/mcts_traces/" data/mcts_traces/ --quiet 2>/dev/null ||
 aws s3 sync "${S3_PREFIX}/processed/" data/processed/ --quiet 2>/dev/null || true
 
 # --- Check if datasets are downloaded ---
-if [ ! -d "data/processed/train_combined" ]; then
+if [ ! -f "data/processed/train_combined.jsonl" ]; then
     echo "Processed data not found. Downloading and preprocessing..."
     make download-data
     python -c "from src.data.preprocess import preprocess_all; preprocess_all('data/raw', 'data/processed')"

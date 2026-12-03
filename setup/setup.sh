@@ -2,7 +2,7 @@
 # Setup script for MCTS-GRPO training (RunPod / AWS EC2)
 # Works as root (RunPod) or with sudo (EC2).
 # Usage:
-#   bash aws/setup.sh
+#   bash setup/setup.sh
 #   source .venv/bin/activate  (EC2 only — RunPod uses system Python)
 
 set -euo pipefail
@@ -20,11 +20,6 @@ fi
 
 # --- Pin pip to a known-good version before installing anything ---
 python3 -m pip install "pip==24.3.1" --quiet --disable-pip-version-check 2>/dev/null || true
-
-# --- Fix pyproject.toml build backend if still using the broken one ---
-if [ -f pyproject.toml ]; then
-    sed -i 's|setuptools.backends._legacy:_Backend|setuptools.build_meta|g' pyproject.toml
-fi
 
 # --- Install project dependencies ---
 # Use --no-build-isolation to avoid the system Python's stale setuptools

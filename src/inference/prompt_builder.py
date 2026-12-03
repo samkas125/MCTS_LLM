@@ -75,10 +75,6 @@ def build_action_expansion_prompt(
     ]
 
 
-# Keep old function name as alias for any callers that haven't been updated
-build_expansion_prompt = build_action_expansion_prompt
-
-
 def build_grpo_prompt(problem: str) -> list[dict]:
     """Build prompt-only format for GRPO training."""
     return [

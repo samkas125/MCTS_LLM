@@ -7,9 +7,7 @@ export TRANSFORMERS_CACHE := /workspace/.cache/huggingface/transformers
 export PIP_CACHE_DIR := /workspace/.cache/pip
 
 install:
-	pip install "pip==24.3.1" --quiet --disable-pip-version-check
-	sed -i 's|setuptools.backends._legacy:_Backend|setuptools.build_meta|g' pyproject.toml || true
-	pip install --no-build-isolation ".[dev]"
+	pip install -e ".[dev]"
 
 test:
 	pytest tests/ -v
